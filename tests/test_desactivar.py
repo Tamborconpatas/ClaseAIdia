@@ -34,9 +34,9 @@ def p(cliente, colegio_id, headers_utp, rut_utp):
     ana, beto = crear("5126663-3", "Ana", "PROFESOR"), crear("6000000-K", "Beto", "UTP")
     c = cliente.post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=headers_utp).json()
     curso = c["id"]
-    cliente.post("/cursos/unirse", json={"codigo_invitacion": c["codigo_invitacion"], "rut": "11222333-9", "nombre": "Luis", "pin": "482915"})
+    cliente.post("/cursos/unirse", json={"codigo_invitacion": c["codigo_invitacion"], "rut": "23112233-8", "nombre": "Luis", "pin": "482915"})
     usuarios = cliente.get("/usuarios", headers=headers_utp).json()
-    yo, alumno = (next(u["id"] for u in usuarios if u["rut"] == r) for r in (rut_utp, "11222333-9"))
+    yo, alumno = (next(u["id"] for u in usuarios if u["rut"] == r) for r in (rut_utp, "23112233-8"))
     bloque = {"tipo": "CLASE", "asignatura": "Matemática", "profesor_id": ana, "sala": "S1", "dia_semana": 0, "hora_inicio": "08:00", "hora_fin": "08:45"}
     r = cliente.post(f"/cursos/{curso}/bloques", json=bloque, headers=headers_utp)
     assert r.status_code == 201

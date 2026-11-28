@@ -45,7 +45,7 @@ def test_login_staff_password_incorrecta(cliente, rut_utp, token_utp):
 
 
 def test_login_staff_rut_inexistente(cliente):
-    r = cliente.post("/auth/login/staff", json={"rut": "11222333-9", "password": "lo-que-sea"})
+    r = cliente.post("/auth/login/staff", json={"rut": "23112233-8", "password": "lo-que-sea"})
     assert r.status_code == 401
 
 
@@ -64,7 +64,7 @@ def test_unirse_curso_crea_alumno_nuevo(cliente, colegio_id, headers_utp):
 
     r = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "Alumno Uno", "pin": "482915"},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "Alumno Uno", "pin": "482915"},
     )
     assert r.status_code == 200
     body = r.json()
@@ -75,7 +75,7 @@ def test_unirse_a_segundo_curso_se_rechaza_aunque_el_pin_sea_correcto(cliente, c
     curso1 = cliente.post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=headers_utp).json()
     curso2 = cliente.post("/cursos", json={"nombre": "8B", "colegio_id": colegio_id}, headers=headers_utp).json()
 
-    datos = {"rut": "11222333-9", "nombre": "Alumno Uno", "pin": "482915"}
+    datos = {"rut": "23112233-8", "nombre": "Alumno Uno", "pin": "482915"}
     r1 = cliente.post("/cursos/unirse", json={**datos, "codigo_invitacion": curso1["codigo_invitacion"]})
     assert r1.status_code == 200
 
@@ -90,11 +90,11 @@ def test_unirse_con_pin_incorrecto_sobre_cuenta_existente_falla(cliente, colegio
 
     cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso1["codigo_invitacion"], "rut": "11222333-9", "nombre": "Alumno Uno", "pin": "482915"},
+        json={"codigo_invitacion": curso1["codigo_invitacion"], "rut": "23112233-8", "nombre": "Alumno Uno", "pin": "482915"},
     )
     r = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso2["codigo_invitacion"], "rut": "11222333-9", "nombre": "Alumno Uno", "pin": "000000"},
+        json={"codigo_invitacion": curso2["codigo_invitacion"], "rut": "23112233-8", "nombre": "Alumno Uno", "pin": "000000"},
     )
     assert r.status_code == 401
 
@@ -102,7 +102,7 @@ def test_unirse_con_pin_incorrecto_sobre_cuenta_existente_falla(cliente, colegio
 def test_unirse_con_codigo_invalido_falla(cliente):
     r = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": "NOEXISTE", "rut": "11222333-9", "nombre": "Alumno Uno", "pin": "482915"},
+        json={"codigo_invitacion": "NOEXISTE", "rut": "23112233-8", "nombre": "Alumno Uno", "pin": "482915"},
     )
     assert r.status_code == 404
 
@@ -111,7 +111,7 @@ def test_alumno_no_puede_crear_curso(cliente, colegio_id, headers_utp):
     curso = cliente.post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=headers_utp).json()
     ingreso = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "Alumno Uno", "pin": "482915"},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "Alumno Uno", "pin": "482915"},
     )
     headers_alumno = {"Authorization": f"Bearer {ingreso.json()['access_token']}"}
 
@@ -133,7 +133,7 @@ def test_listar_cursos_no_expone_codigo(cliente, colegio_id, headers_utp):
 
 
 def test_unirse_con_rut_de_staff_no_toma_la_cuenta(cliente, colegio_id, headers_utp):
-    rut_utp = "22333444-K"  # con RUT de más de 10 millones, para que llegue a esa comprobación
+    rut_utp = "23333444-8"  # con RUT de alumno plausible (más de 22,8 millones), para que llegue a esa comprobación
     cliente.post(
         "/usuarios",
         json={"rut": rut_utp, "nombre": "Otro UTP", "colegio_id": colegio_id, "roles": ["UTP"], "password": "clave-segura-123"},
@@ -150,14 +150,14 @@ def test_unirse_con_rut_de_staff_no_toma_la_cuenta(cliente, colegio_id, headers_
 
 def test_unirse_aplica_bloqueo_de_intentos(cliente, colegio_id, headers_utp):
     curso = _crear_curso(cliente, colegio_id, headers_utp)
-    datos = {"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": "482915"}
+    datos = {"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": "482915"}
     assert cliente.post("/cursos/unirse", json=datos).status_code == 200
 
     for _ in range(5):
         assert cliente.post("/cursos/unirse", json={**datos, "pin": "000000"}).status_code == 401
     # Bloqueado: ni el PIN correcto entra, ni por unirse ni por login.
     assert cliente.post("/cursos/unirse", json=datos).status_code == 429
-    assert cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "482915"}).status_code == 429
+    assert cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "482915"}).status_code == 429
 
 
 def test_utp_no_puede_escribir_en_otro_colegio(cliente, colegio_id, headers_utp, otro_colegio):
@@ -166,7 +166,7 @@ def test_utp_no_puede_escribir_en_otro_colegio(cliente, colegio_id, headers_utp,
 
     r = cliente.post(
         "/usuarios",
-        json={"rut": "11222333-9", "nombre": "i", "colegio_id": colegio_id, "roles": ["UTP"], "password": "clave-segura-123"},
+        json={"rut": "23112233-8", "nombre": "i", "colegio_id": colegio_id, "roles": ["UTP"], "password": "clave-segura-123"},
         headers=hb,
     )
     assert r.status_code == 403
@@ -181,7 +181,7 @@ def test_pin_debe_tener_6_digitos(cliente, colegio_id, headers_utp):
     for pin in ["", "12345", "1234567", "abcdef", "١٢٣٤٥٦"]:
         r = cliente.post(
             "/cursos/unirse",
-            json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": pin},
+            json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": pin},
         )
         assert r.status_code == 422, pin
 
@@ -189,21 +189,21 @@ def test_pin_debe_tener_6_digitos(cliente, colegio_id, headers_utp):
 def test_rut_con_puntos_es_la_misma_cuenta(cliente, colegio_id, headers_utp):
     curso = _crear_curso(cliente, colegio_id, headers_utp)
     datos = {"codigo_invitacion": curso["codigo_invitacion"], "nombre": "A", "pin": "482915"}
-    cliente.post("/cursos/unirse", json={**datos, "rut": "11222333-9"})
-    assert cliente.post("/cursos/unirse", json={**datos, "rut": "11.222.333-9", "pin": "999999"}).status_code == 401
-    assert cliente.post("/auth/login/alumno", json={"rut": "11.222.333-9", "pin": "482915"}).status_code == 200
+    cliente.post("/cursos/unirse", json={**datos, "rut": "23112233-8"})
+    assert cliente.post("/cursos/unirse", json={**datos, "rut": "23.112.233-8", "pin": "999999"}).status_code == 401
+    assert cliente.post("/auth/login/alumno", json={"rut": "23.112.233-8", "pin": "482915"}).status_code == 200
 
 
 def test_alumno_no_ve_a_otros_usuarios(cliente, colegio_id, headers_utp):
     curso = _crear_curso(cliente, colegio_id, headers_utp)
     token = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": "482915"},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": "482915"},
     ).json()["access_token"]
     h = {"Authorization": f"Bearer {token}"}
     yo = cliente.get("/usuarios", headers=headers_utp).json()
-    id_alumno = next(u["id"] for u in yo if u["rut"] == "11222333-9")
-    id_utp = next(u["id"] for u in yo if u["rut"] != "11222333-9")
+    id_alumno = next(u["id"] for u in yo if u["rut"] == "23112233-8")
+    id_utp = next(u["id"] for u in yo if u["rut"] != "23112233-8")
     assert cliente.get(f"/usuarios/{id_alumno}", headers=h).status_code == 200
     assert cliente.get(f"/usuarios/{id_utp}", headers=h).status_code == 404
 
@@ -215,9 +215,9 @@ def _alumno_con_id(cliente, colegio_id, headers_utp, pin="482915"):
     curso = _crear_curso(cliente, colegio_id, headers_utp)
     cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": pin},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": pin},
     )
-    return next(u["id"] for u in cliente.get("/usuarios", headers=headers_utp).json() if u["rut"] == "11222333-9")
+    return next(u["id"] for u in cliente.get("/usuarios", headers=headers_utp).json() if u["rut"] == "23112233-8")
 
 
 def _resetear(cliente, id_alumno, headers_utp):
@@ -230,13 +230,13 @@ def test_reset_pin_con_codigo_de_un_solo_uso(cliente, colegio_id, headers_utp):
     id_alumno = _alumno_con_id(cliente, colegio_id, headers_utp)
     # Bloqueado por intentos fallidos: el reseteo también lo desbloquea.
     for _ in range(5):
-        cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "000000"})
+        cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "000000"})
 
     codigo = _resetear(cliente, id_alumno, headers_utp)
-    datos = {"rut": "11.222.333-9", "codigo": codigo.lower(), "pin": "730164"}
+    datos = {"rut": "23.112.233-8", "codigo": codigo.lower(), "pin": "730164"}
     assert cliente.post("/auth/restablecer-pin", json=datos).status_code == 200
-    assert cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "730164"}).status_code == 200
-    assert cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "482915"}).status_code == 401
+    assert cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "730164"}).status_code == 200
+    assert cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "482915"}).status_code == 401
     # Un solo uso.
     assert cliente.post("/auth/restablecer-pin", json={**datos, "pin": "111111"}).status_code == 401
 
@@ -247,21 +247,21 @@ def test_tras_reset_saber_el_rut_no_alcanza(cliente, colegio_id, headers_utp):
     curso = _crear_curso(cliente, colegio_id, headers_utp)
     cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": "482915"},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": "482915"},
     )
-    id_alumno = next(u["id"] for u in cliente.get("/usuarios", headers=headers_utp).json() if u["rut"] == "11222333-9")
+    id_alumno = next(u["id"] for u in cliente.get("/usuarios", headers=headers_utp).json() if u["rut"] == "23112233-8")
     codigo = _resetear(cliente, id_alumno, headers_utp)
 
-    assert cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "999999"}).status_code == 401
+    assert cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "999999"}).status_code == 401
     r = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": "999999"},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": "999999"},
     )
     assert r.status_code == 409
     # Adivinar el código cuenta intentos: al 5° queda bloqueado, ni el código real entra.
     for _ in range(5):
-        cliente.post("/auth/restablecer-pin", json={"rut": "11222333-9", "codigo": "ZZZZZZ", "pin": "999999"})
-    r = cliente.post("/auth/restablecer-pin", json={"rut": "11222333-9", "codigo": codigo, "pin": "999999"})
+        cliente.post("/auth/restablecer-pin", json={"rut": "23112233-8", "codigo": "ZZZZZZ", "pin": "999999"})
+    r = cliente.post("/auth/restablecer-pin", json={"rut": "23112233-8", "codigo": codigo, "pin": "999999"})
     assert r.status_code == 429
 
 
@@ -274,13 +274,13 @@ def test_codigo_reset_vencido(cliente, colegio_id, headers_utp, monkeypatch):
     codigo = _resetear(cliente, id_alumno, headers_utp)
     en_16_min = rutas_auth.ahora_utc() + datetime.timedelta(minutes=16)
     monkeypatch.setattr(rutas_auth, "ahora_utc", lambda: en_16_min)
-    r = cliente.post("/auth/restablecer-pin", json={"rut": "11222333-9", "codigo": codigo, "pin": "730164"})
+    r = cliente.post("/auth/restablecer-pin", json={"rut": "23112233-8", "codigo": codigo, "pin": "730164"})
     assert r.status_code == 401
 
 
 def test_reset_pin_solo_staff_del_mismo_colegio(cliente, colegio_id, headers_utp, otro_colegio):
     id_alumno = _alumno_con_id(cliente, colegio_id, headers_utp)
-    token_alumno = cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "482915"}).json()["access_token"]
+    token_alumno = cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "482915"}).json()["access_token"]
     r = cliente.post(f"/usuarios/{id_alumno}/reset-pin", headers={"Authorization": f"Bearer {token_alumno}"})
     assert r.status_code == 403
 
@@ -299,7 +299,7 @@ def test_reset_pin_no_aplica_a_staff(cliente, rut_utp, headers_utp):
 
 
 def test_422_no_devuelve_el_valor_recibido(cliente):
-    r = cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "55831"})
+    r = cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "55831"})
     assert r.status_code == 422
     assert "55831" not in r.text
     assert r.json()["detail"][0]["loc"] == ["body", "pin"]
@@ -323,7 +323,7 @@ def test_cargar_env_no_pisa_variables_del_sistema(tmp_path, monkeypatch):
 # --- Lecturas con login, visibilidad por rol y código del curso ---
 
 
-def _alumno_en_curso(cliente, curso, rut="11222333-9"):
+def _alumno_en_curso(cliente, curso, rut="23112233-8"):
     token = cliente.post(
         "/cursos/unirse",
         json={"codigo_invitacion": curso["codigo_invitacion"], "rut": rut, "nombre": "A", "pin": "482915"},

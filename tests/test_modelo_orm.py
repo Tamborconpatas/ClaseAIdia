@@ -162,7 +162,7 @@ def test_usuario_no_permite_rol_duplicado(sesion_db):
     sesion_db.add(colegio)
     sesion_db.commit()
 
-    usuario = Usuario(rut="11222333-9", nombre="Profe Test", colegio_id=colegio.id)
+    usuario = Usuario(rut="23112233-8", nombre="Profe Test", colegio_id=colegio.id)
     usuario.roles = [UsuarioRol(rol=RolNombre.PROFESOR), UsuarioRol(rol=RolNombre.PROFESOR)]
     sesion_db.add(usuario)
 
@@ -176,7 +176,7 @@ def test_usuario_puede_tener_multiples_roles_distintos(sesion_db):
     sesion_db.add(colegio)
     sesion_db.commit()
 
-    usuario = Usuario(rut="11222333-9", nombre="Profe y UTP", colegio_id=colegio.id)
+    usuario = Usuario(rut="23112233-8", nombre="Profe y UTP", colegio_id=colegio.id)
     usuario.roles = [UsuarioRol(rol=RolNombre.PROFESOR), UsuarioRol(rol=RolNombre.UTP)]
     sesion_db.add(usuario)
     sesion_db.commit()

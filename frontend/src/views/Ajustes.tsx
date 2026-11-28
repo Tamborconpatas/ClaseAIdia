@@ -113,7 +113,7 @@ function FotosDePizarra() {
               titulo="Modelo de lectura de imágenes"
               etiqueta="Descargar el modelo de imágenes"
               instalado={d.modelo_instalado}
-              tamanoGb={3.2}
+              tamanoGb={3.3}
               descarga={d.descarga}
               trabajando={trabajando === 'descargar'}
               ocupado={trabajando !== null} // con Ollama cerrado también se puede pedir: la aplicación intenta abrirlo ella misma
@@ -127,6 +127,13 @@ function FotosDePizarra() {
           Cada foto suma entre 10 y 50 segundos al procesamiento de la clase (medido sin tarjeta gráfica, en un equipo rápido; uno más antiguo puede tardar el doble). Lo que
           lee bien: letra clara, listas y esquemas. En matemática escrita a mano puede cambiar cifras: por eso el profesor revisa y corrige antes de aprobar.
         </p>
+
+        {d.modelo.startsWith('qwen2.5vl:3b') && (
+          <p role="note" className="rounded-xl bg-amber-50 p-3.5 text-sm leading-relaxed text-amber-950 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-800">
+            <strong>Licencia del modelo de imágenes.</strong> {d.modelo} lo publica Alibaba Cloud con la «Qwen Research License»: se puede usar solo para investigación o evaluación, y para un uso
+            comercial hay que pedirle licencia a Alibaba. Actívalo solo si el uso que le dará el colegio calza con eso. El resumen y la transcripción no lo necesitan.
+          </p>
+        )}
         <ErrorForm mensaje={error} />
       </section>
     </>
@@ -241,6 +248,10 @@ function ModeloDeResumenes() {
         </ul>
         <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">{aviso}</p>
       </details>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Built with Llama. Los modelos Llama 3.2 de esta lista se usan bajo la Llama 3.2 Community License (de Meta) y Gemma 4, bajo la licencia Apache 2.0 (de Google).
+        Las licencias de todo lo que usa la aplicación están en el archivo THIRD_PARTY_LICENSES.md.
+      </p>
       <ErrorForm mensaje={error} />
     </section>
   )
