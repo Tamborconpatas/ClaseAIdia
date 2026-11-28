@@ -133,7 +133,7 @@ def test_listar_cursos_no_expone_codigo(cliente, colegio_id, headers_utp):
 
 
 def test_unirse_con_rut_de_staff_no_toma_la_cuenta(cliente, colegio_id, headers_utp):
-    rut_utp = "23333444-8"  # con RUT de alumno plausible (más de 22,8 millones), para que llegue a esa comprobación
+    rut_utp = "23333444-8"  # con RUT de alumno plausible (más de 22,4 millones), para que llegue a esa comprobación
     cliente.post(
         "/usuarios",
         json={"rut": rut_utp, "nombre": "Otro UTP", "colegio_id": colegio_id, "roles": ["UTP"], "password": "clave-segura-123"},

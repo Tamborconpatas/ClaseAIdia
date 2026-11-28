@@ -35,3 +35,12 @@ def test_toda_dependencia_de_la_interfaz_esta_en_la_lista_de_licencias():
 def test_siguen_los_avisos_que_importan_al_repartir_el_programa():
     for aviso in ("qwen research license", "built with llama", "libx264", "mathml2omml", "lgpl", "commons clause"):
         assert aviso in TEXTO, aviso
+
+
+def test_la_clasificacion_no_da_por_permisiva_una_licencia_que_no_conoce():
+    from scripts.licencias_de_terceros import _familia
+
+    for lic in ("GNU Affero General Public License v3", "GPL-2.0-only OR GPL-3.0-only", "SEE LICENSE IN LICENSE.txt", "UNLICENSED", "CC-BY-SA-4.0", "EPL-2.0"):
+        assert _familia(lic) != "permisiva", lic
+    for lic in ("MIT", "BSD-3-Clause", "Apache Software License", "(MIT OR GPL-3.0-or-later)"):  # la doble licencia con una opción permisiva se usa por esa
+        assert _familia(lic) == "permisiva", lic

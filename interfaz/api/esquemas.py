@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from infraestructura.modelos_orm import RolNombre, TipoBloque
 from nucleo.nombres import nombre_de_persona_aceptable
-from nucleo.validadores import normalizar_rut, rut_de_alumno_plausible, validar_rut
+from nucleo.validadores import normalizar_rut, rut_con_forma_de_alumno, validar_rut
 
 
 def _rut_valido_normalizado(valor: str) -> str:
@@ -152,7 +152,7 @@ class AlumnoOut(BaseModel):
 
 def _rut_de_alumno(valor: str) -> str:
     rut = _rut_valido_normalizado(valor)
-    if not rut_de_alumno_plausible(rut):
+    if not rut_con_forma_de_alumno(rut):  # el mínimo y el rango del curso los mira quien lo inscribe (rutas_cursos), no la forma
         raise ValueError("Ese RUT no parece el de un alumno real: revisa que lo hayas escrito bien")
     return rut
 
@@ -391,6 +391,23 @@ class UnirseCursoIn(BaseModel):
     @classmethod
     def _validar_pin(cls, valor: str) -> str:
         return _pin_6_digitos(valor)
+
+    @field_validator("rut")
+    @classmethod
+    def _validar_rut(cls, valor: str) -> str:
+        return _rut_de_alumno(valor)
+
+    @field_validator("nombre")
+    @classmethod
+    def _validar_nombre(cls, valor: str) -> str:
+        return _nombre_de_alumno(valor)
+
+
+class AlumnoAgregarIn(BaseModel):
+    """El UTP agrega a un alumno que no puede unirse solo (por ejemplo, con un RUT menor al habitual): la cuenta queda sin PIN y recibe un código de un solo uso."""
+
+    rut: str = Field(max_length=20)
+    nombre: str = Field(max_length=120)
 
     @field_validator("rut")
     @classmethod

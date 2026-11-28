@@ -8,7 +8,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { BookOpen, Check, Copy, Loader2, Pencil, Plus, QrCode, Sparkles, Trash2, Users } from 'lucide-react'
 import { Cargando, ErrorForm, Vacio } from '@/components/comunes'
 import { CerrarElAnio, PrepararAnioNuevo } from '@/components/CierreDeAnio'
-import { FilaAlumno } from '@/components/GestionAlumnos'
+import { AgregarAlumno, FilaAlumno } from '@/components/GestionAlumnos'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { api, type AlumnoDeCurso, type CierreEstado, type Curso } from '@/lib/api'
@@ -308,6 +308,7 @@ function AlumnosDelCurso({ curso, esUtp, otrosCursos, onCupo }: { curso: Curso; 
           {lista.length} {lista.length === 1 ? 'alumno' : 'alumnos'} (máximo {curso.cupo})
         </p>
       )}
+      {esUtp && <AgregarAlumno cursoId={cursoId} onAgregado={cambio} />}
       <p role="status" className="text-sm text-muted-foreground empty:hidden">
         {aviso}
       </p>

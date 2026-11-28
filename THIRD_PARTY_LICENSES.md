@@ -32,6 +32,7 @@ Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.
   (la interfaz se puede reconstruir desde este repositorio).
 - **`soxr` (LGPL-2.1 o posterior)** lo usa `librosa` para cambiar la frecuencia del audio: misma lógica que el punto anterior si se reparte empaquetado.
 - **Copyleft de archivo (MPL-2.0)**: `certifi`, `tqdm`, DOMPurify (se usa bajo Apache 2.0, que elige su doble licencia) y `lightningcss` (herramienta de compilación, no llega al navegador). Basta con no modificarlos y citarlos.
+- **Copyleft de archivo (EPL-2.0)**: `elkjs`, que la interfaz trae por Mermaid (calcula la posición de los diagramas). Se puede usar; al repartir hay que incluir su licencia y, si alguien modifica sus archivos, esos cambios siguen bajo EPL-2.0. No afecta la licencia de nuestro código (no se reverificó en su repositorio). Lo detectó la clasificación estricta del generador.
 - **Doble licencia**: `jszip` (MIT o GPL-3.0) se usa bajo MIT.
 - **Tipografía**: Geist (OFL-1.1) se reparte con su licencia, que permite usarla y empaquetarla.
 
@@ -101,7 +102,9 @@ De todo lo que llega al navegador (con subdependencias), lo que **no** es permis
 
 | Paquete | Versión | Licencia |
 |---|---|---|
+| @fontsource-variable/geist | 5.3.0 | OFL-1.1 |
 | dompurify | 3.4.16 | (MPL-2.0 OR Apache-2.0) |
+| elkjs | 0.9.3 | EPL-2.0 |
 | lightningcss | 1.33.0 | MPL-2.0 |
 | lightningcss-linux-x64-gnu | 1.33.0 | MPL-2.0 |
 | mathml2omml | 0.5.0 | LGPL-3.0-or-later |
