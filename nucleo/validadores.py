@@ -32,10 +32,12 @@ def validar_rut(rut: str) -> bool:
     return dv_informado == dv_esperado
 
 
-# Alumnos de 7° básico a 4° medio: nacidos desde ~1999, con RUT de más de 10 millones. Más abajo, o con
-# todos los dígitos iguales o en secuencia (12.345.678-5 tiene dígito verificador válido y es el RUT falso clásico),
+# Alumnos de 7° básico a 4° medio: el más mayor en edad escolar cumple 18 años en diciembre de 2026 y su RUT ronda los
+# 22,8 millones (comprobado con un estudiante de esa edad); los demás tienen RUT más altos, y con los años solo suben. Más abajo,
+# o con todos los dígitos iguales o en secuencia (12.345.678-5 tiene dígito verificador válido y es el RUT falso clásico),
 # no es de un alumno real. No se puede saber si el RUT existe sin consultar al Registro Civil.
-RUT_MINIMO_ALUMNO = 10_000_000
+# shortcut: quien repitió varios cursos o estudia siendo mayor de edad puede tener un RUT más bajo y no podrá unirse; si pasa, bajar este número.
+RUT_MINIMO_ALUMNO = 22_800_000
 
 
 def rut_de_alumno_plausible(rut: str) -> bool:

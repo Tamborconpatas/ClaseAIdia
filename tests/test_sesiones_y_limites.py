@@ -21,7 +21,7 @@ from nucleo.limitador import FallosDeCuentasInexistentes, LimitadorDeFallos
 
 CLAVE = "clave-segura-123"
 RUT_PROF = "5126663-3"
-RUT_ALUMNO = "11222333-9"
+RUT_ALUMNO = "23112233-8"
 
 
 def _con(token):
@@ -138,7 +138,7 @@ def _fallar_logins(c, n, rut="1000005-K"):
 
 
 def test_una_direccion_con_demasiados_fallos_queda_fuera_aunque_pruebe_cuentas_distintas(cliente, setup_inicial, monkeypatch):
-    ruts = ["1000005-K", "5126663-3", "6000000-K", "7654321-6", "11222333-9", "12345678-5", "9999999-3", "8888888-5", "7777777-3", "6666666-4"]
+    ruts = ["1000005-K", "5126663-3", "6000000-K", "7654321-6", "23112233-8", "12345678-5", "9999999-3", "8888888-5", "7777777-3", "6666666-4"]
     monkeypatch.setattr(limites, "por_ip", LimitadorDeFallos(5, 600))
     estados = [cliente.post("/auth/login/staff", json={"rut": r, "password": "mala-clave-123"}).status_code for r in ruts[:5]]
     assert estados == [401] * 5  # ninguna cuenta llegó a su propio bloqueo

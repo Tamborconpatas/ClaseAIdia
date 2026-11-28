@@ -18,7 +18,7 @@ import { Ajustes } from '@/views/Ajustes'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const base: AjusteFotos = {
-  activada: false, modelo: 'qwen2.5vl:3b', ollama_responde: true, modelo_instalado: false, memoria_total_gb: 15.6, memoria_recomendada_gb: 16, descarga: null,
+  activada: false, modelo: 'qwen3-vl:4b-instruct', ollama_responde: true, modelo_instalado: false, memoria_total_gb: 15.6, memoria_recomendada_gb: 16, descarga: null,
 }
 // El modelo de resúmenes empieza instalado: así las pruebas de las fotos no ven barras ni botones de la otra sección.
 const opcion = (modelo: string, etiqueta: string, tamano: number): OpcionModelo => ({ modelo, etiqueta, nota: `Nota de ${etiqueta}.`, tamano_gb: tamano, instalado: true, descarga: null })
@@ -184,7 +184,7 @@ describe('Fin de clases y vacaciones: el UTP apaga las grabaciones sin archivos 
     receso = { activas: false, hasta: null, anio_cerrado: true }
     const c = await montar()
     expect(interruptorReceso(c).disabled).toBe(true)
-    expect(c.querySelector('[role=note]')?.textContent).toContain('«Cursos» → «Preparar el año nuevo»')
+    expect([...c.querySelectorAll('[role=note]')].some((n) => n.textContent?.includes('«Cursos» → «Preparar el año nuevo»'))).toBe(true)
     await pulsar(interruptorReceso(c))
     expect(put('/ajustes/grabaciones')).toEqual([])
   })
@@ -252,8 +252,19 @@ describe('Ajustes del colegio (el UTP decide en la aplicación, sin archivos ni 
     expect(interruptor(c).getAttribute('aria-labelledby')).toBe('etiqueta-fotos')
     expect(c.textContent).toContain('Apagadas: el botón no aparece.')
     expect(c.textContent).toContain('Este equipo tiene 15,6 GB de memoria: alcanza para leer fotos.')
-    expect(c.textContent).toContain('Falta descargarlo (3,2 GB). Hace falta internet, y solo una vez.')
+    expect(c.textContent).toContain('Falta descargarlo (3,3 GB). Hace falta internet, y solo una vez.')
     expect(c.textContent).not.toMatch(/\.env|ollama pull|consola/i) // nada que obligue a tocar archivos o comandos
+  })
+
+  it('atribuye a Llama y solo avisa la licencia de investigación si el modelo de imágenes es Qwen2.5-VL (Apache 2.0 por defecto: sin aviso)', async () => {
+    const c = await montar()
+    expect(c.textContent).toContain('Built with Llama')
+    expect(c.textContent).toContain('THIRD_PARTY_LICENSES.md')
+    expect([...c.querySelectorAll('[role=note]')].some((n) => n.textContent?.includes('Qwen Research License'))).toBe(false) // el de por defecto, Qwen3-VL, es Apache 2.0
+    estado = { ...estado, modelo: 'qwen2.5vl:3b' } // lo fija quien administra el servidor con MODELO_VISION
+    const otro = await montar()
+    const notas = [...otro.querySelectorAll('[role=note]')].map((n) => n.textContent ?? '')
+    expect(notas.some((n) => n.includes('Qwen Research License') && n.includes('investigación o evaluación') && n.includes('pedirle licencia a Alibaba'))).toBe(true)
   })
 
   it('el interruptor activa las fotos para el colegio y lo anuncia', async () => {

@@ -6,7 +6,7 @@
 
 """Compara modelos de visión leyendo las mismas fotos de pizarra, como lo hace la aplicación y en solo CPU.
 
-    python -m scripts.comparar_vision CARPETA_CON_FOTOS [--salida CARPETA] [modelo ...]     (por defecto qwen2.5vl:3b gemma4:e2b)
+    python -m scripts.comparar_vision CARPETA_CON_FOTOS [--salida CARPETA] [modelo ...]     (por defecto qwen3-vl:4b-instruct gemma4:e2b)
 
 Usa lo mismo que `servicio_pizarra`: la foto se normaliza igual, mismo pedido (`_PROMPT`), ventana de 4.096, temperatura 0,1,
 tope de 700 tokens y `limpiar_repeticiones`; CPU con MEDIR_HILOS hilos (3). Mide el tiempo de cada foto y el pico de memoria del
@@ -68,7 +68,7 @@ def descargar_todo(url: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("fotos", type=Path)
-    ap.add_argument("modelos", nargs="*", default=["qwen2.5vl:3b", "gemma4:e2b"])
+    ap.add_argument("modelos", nargs="*", default=["qwen3-vl:4b-instruct", "gemma4:e2b"])
     ap.add_argument("--salida", type=Path, default=Path.home() / "respaldo_comparaciones_IA" / "vision")
     args = ap.parse_args()
     fotos = sorted(p for p in args.fotos.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))

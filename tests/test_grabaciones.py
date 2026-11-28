@@ -63,8 +63,8 @@ def g(cliente, colegio_id, headers_utp, tiempo, tmp_path):
         "curso": c8a, "audio": tmp_path / "audio",
     }
     # un alumno del 8A, para comprobar qué ve
-    cliente.post("/cursos/unirse", json={"codigo_invitacion": c8a["codigo_invitacion"], "rut": "11222333-9", "nombre": "Luis", "pin": "482915"})
-    r = cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "482915"})
+    cliente.post("/cursos/unirse", json={"codigo_invitacion": c8a["codigo_invitacion"], "rut": "23112233-8", "nombre": "Luis", "pin": "482915"})
+    r = cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "482915"})
     d["alumno"] = {"Authorization": f"Bearer {r.json()['access_token']}"}
     return d
 

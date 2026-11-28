@@ -72,8 +72,8 @@ def test_nadie_resetea_su_propia_contraseña_ni_la_de_un_alumno(p, colegio_id):
     r = _resetear(p, "yo")
     assert r.status_code == 409 and "otro UTP" in r.json()["detail"]
     curso = p["c"].post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=p["utp"]).json()
-    p["c"].post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "Zoe", "pin": "482915"})
-    zoe = next(u["id"] for u in p["c"].get("/usuarios", headers=p["utp"]).json() if u["rut"] == "11222333-9")
+    p["c"].post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "Zoe", "pin": "482915"})
+    zoe = next(u["id"] for u in p["c"].get("/usuarios", headers=p["utp"]).json() if u["rut"] == "23112233-8")
     assert p["c"].post(f"/usuarios/{zoe}/reset-password", headers=p["utp"]).status_code == 409
 
 
@@ -124,12 +124,12 @@ def test_el_codigo_de_personal_no_sirve_para_ponerse_un_pin(p):
 
 def test_el_codigo_de_un_alumno_no_sirve_para_cambiar_una_contraseña(p, colegio_id):
     curso = p["c"].post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=p["utp"]).json()
-    p["c"].post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "Zoe", "pin": "482915"})
-    zoe = next(u["id"] for u in p["c"].get("/usuarios", headers=p["utp"]).json() if u["rut"] == "11222333-9")
+    p["c"].post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "Zoe", "pin": "482915"})
+    zoe = next(u["id"] for u in p["c"].get("/usuarios", headers=p["utp"]).json() if u["rut"] == "23112233-8")
     codigo = p["c"].post(f"/usuarios/{zoe}/reset-pin", headers=p["utp"]).json()["codigo"]
-    r = p["c"].post("/auth/restablecer-password", json={"rut": "11222333-9", "codigo": codigo, "password": NUEVA})
+    r = p["c"].post("/auth/restablecer-password", json={"rut": "23112233-8", "codigo": codigo, "password": NUEVA})
     assert r.status_code == 401
-    assert _login(p["c"], "11222333-9", NUEVA).status_code == 401  # el alumno no quedó con contraseña
+    assert _login(p["c"], "23112233-8", NUEVA).status_code == 401  # el alumno no quedó con contraseña
 
 
 def test_una_cuenta_de_personal_no_entra_por_el_login_de_alumno_aunque_tenga_pin(cliente, p):

@@ -43,7 +43,7 @@ def cuentas_demo() -> dict[str, dict[str, str]]:
     return {
         "utp": {"rut": rut(11111111), "secreto": PASSWORD_STAFF},
         "profesor": {"rut": rut(12345678), "secreto": PASSWORD_STAFF},
-        "alumno": {"rut": rut(21000001), "secreto": PIN_ALUMNO},
+        "alumno": {"rut": rut(23000001), "secreto": PIN_ALUMNO},
     }
 
 

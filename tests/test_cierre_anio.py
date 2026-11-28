@@ -39,7 +39,7 @@ def a(cliente, colegio_id, headers_utp):
     for n, nombres in {"7A": ["Sofía", "Tomás"], "8A": ["Valentina", "Matías", "Camila"], "4M": ["Diego", "Javiera"]}.items():
         for nombre in nombres:
             k += 1
-            r = cliente.post("/cursos/unirse", json={"codigo_invitacion": cursos[n]["codigo_invitacion"], "rut": rut(21000000 + 37 * k + 1), "nombre": nombre, "pin": "482915"})
+            r = cliente.post("/cursos/unirse", json={"codigo_invitacion": cursos[n]["codigo_invitacion"], "rut": rut(23000000 + 37 * k + 1), "nombre": nombre, "pin": "482915"})
             assert r.status_code == 200, r.text
             alumnos[nombre] = cliente.get("/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"}).json()["id"]
     with cliente.sesion() as db:
@@ -218,14 +218,14 @@ def test_los_codigos_nuevos_se_entregan_y_el_viejo_ya_no_sirve(b):
         en_base = {c.nombre: c.codigo_invitacion for c in db.query(Curso).all()}
     assert {x["curso"]: x["codigo"] for x in r["codigos"]} == en_base  # incluidos los cursos nuevos
     assert set(en_base) == {"7A", "8A", "4M", "9A"} and all(en_base[n] != b["codigos"][n] for n in ("7A", "8A", "4M"))
-    viejo = b["c"].post("/cursos/unirse", json={"codigo_invitacion": b["codigos"]["8A"], "rut": rut(22000007), "nombre": "Intruso", "pin": "482915"})
+    viejo = b["c"].post("/cursos/unirse", json={"codigo_invitacion": b["codigos"]["8A"], "rut": rut(23000907), "nombre": "Intruso", "pin": "482915"})
     assert viejo.status_code in (400, 404, 422)
-    nuevo = b["c"].post("/cursos/unirse", json={"codigo_invitacion": en_base["8A"], "rut": rut(22000007), "nombre": "Nuevo", "pin": "482915"})
+    nuevo = b["c"].post("/cursos/unirse", json={"codigo_invitacion": en_base["8A"], "rut": rut(23000907), "nombre": "Nuevo", "pin": "482915"})
     assert nuevo.status_code == 200  # un alumno nuevo del año se inscribe con el código nuevo
 
 
 def test_la_cuenta_borrada_ya_no_entra_y_la_de_quien_pasa_sigue_funcionando(b):
-    tokens = {n: b["c"].post("/auth/login/alumno", json={"rut": rut(21000000 + 37 * k + 1), "pin": "482915"}).json()["access_token"] for k, n in enumerate(b["alumnos"], 1)}
+    tokens = {n: b["c"].post("/auth/login/alumno", json={"rut": rut(23000000 + 37 * k + 1), "pin": "482915"}).json()["access_token"] for k, n in enumerate(b["alumnos"], 1)}
     cerrar(b, plan(b, se_van=[b["alumnos"]["Matías"]]))
     h = lambda n: {"Authorization": f"Bearer {tokens[n]}"}  # noqa: E731
     assert b["c"].get("/clases", headers=h("Diego")).status_code == 401  # egresó: su sesión abierta ya no sirve

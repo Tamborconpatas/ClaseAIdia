@@ -1,6 +1,6 @@
 # Fase 6 — Despliegue y acceso remoto
 
-**Estado (2026-11-27): en curso.** Hechos: la seguridad previa al túnel (revocación de sesiones, límites de intentos, documentación de la API apagada, auditorías) y Docker. Faltan: el empaquetado portable (PyInstaller), el túnel de acceso remoto (con `CF-Connecting-IP` para el límite de intentos), la réplica Turso/libSQL, el CORS de producción y la configuración del PC (sin suspensión).
+**Estado (2026-11-27): en curso.** Hechos: la seguridad previa al túnel (revocación de sesiones, límites de intentos, documentación de la API apagada, auditorías) y Docker. Hecho también (2026-11-28), probado con un **túnel real de Cloudflare** (`cf tunnels quick-start`, temporal y sin cuenta): **el servidor sirve la interfaz compilada** en el mismo puerto que la API (sin Node ni nginx) y el prefijo `/api`; por eso **el CORS de producción no hace falta** (mismo origen) y el límite de intentos ya entiende `CF-Connecting-IP` (probado con cabeceras simuladas y con el túnel real). Faltan: el empaquetado portable para Windows, un túnel permanente con dominio propio (necesita dominio y cuenta de Cloudflare), y probar todo en un PC con Windows (la réplica Turso/libSQL se descartó).
 
 Última fase antes del piloto. Requiere que las Fases 1-5 estén funcionando en dev/local — esta fase es sobre empaquetar y exponer lo ya construido, no sobre nueva funcionalidad de producto.
 
@@ -8,9 +8,17 @@
 
 - **Empaquetado portable (PyInstaller)**: ejecutable sin instalador y sin permisos de administrador — la vía principal de instalación. Docker (ya armado desde antes) queda como alternativa documentada para colegios con soporte técnico, no como reemplazo.
 - **Túnel de acceso remoto (tipo Cloudflare Tunnel)**: expone el propio servidor del colegio directo a internet, sin servidor intermediario de terceros. Solo debe quedar expuesto lo que corresponde: vistas de alumno/UTP y revisión de clases pasadas del profesor (todo lo que es solo texto ya procesado) — **nunca** la pantalla de control de clase en vivo (Fase 4), que debe seguir restringida a la red local.
-- **Turso/libSQL**: réplica en la nube de la SQLite local (`escuela.db`) — capa de acceso remoto para que las vistas de texto funcionen incluso si se consulta desde fuera del colegio.
-- **CORS de producción**: reemplazar los orígenes de desarrollo (`http://localhost:5173`, configurados en la Fase 1) por el dominio real del túnel — nunca `*` en producción.
+- ~~**Turso/libSQL**: réplica en la nube de la SQLite local~~ **Descartada (2026-11-28)**: el túnel ya da acceso remoto directo, sin intermediarios, y una réplica en un servicio de terceros llevaría RUT y nombres de menores fuera del colegio (Ley 21.719). Ver `CLAUDE.md`, «Decisiones ya evaluadas».
+- **CORS de producción**: ~~reemplazar los orígenes de desarrollo por el dominio real del túnel~~ **no hace falta (2026-11-28)**: la interfaz y la API las sirve el mismo servidor, así que comparten origen y el navegador no hace pedidos entre orígenes. Los orígenes permitidos siguen siendo solo los de desarrollo, nunca `*`.
 - **Configuración del PC del colegio**: debe permanecer encendido de forma permanente (sin suspensión) para que el túnel funcione — esto es una instrucción operativa para el piloto, no código, pero debe quedar documentada en las notas de instalación.
+
+## Licencias al empaquetar (2026-11-28; ver `THIRD_PARTY_LICENSES.md`)
+
+- **No incluir `ffmpeg` dentro del paquete** (LGPL o GPL según la compilación) salvo que se cumpla su licencia; que lo instale el colegio, como hoy.
+- **PyAV (`av`) trae `libx264` y `libx265` (GPL)**: si se arma un paquete (PyInstaller o un zip con el entorno) que los incluya, hay que cumplir la GPL para esas partes; instalar con `pip` en cada colegio evita repartirlos.
+- **`mathml2omml` (LGPL-3.0) y `soxr` (LGPL-2.1)**: incluir su licencia y su aviso en el paquete.
+- **El modelo de fotos (`qwen2.5vl:3b`) es solo para investigación o evaluación** (Qwen Research License): no ofrecerlo como función comercial sin pedir licencia a Alibaba o sin cambiarlo.
+- **Commons Clause**: un tercero (el colegio, un compañero, una empresa) no puede cobrar por instalar, hospedar ni dar soporte del programa sin permiso del titular.
 
 ## Bloqueantes no técnicos a resolver antes o durante esta fase
 
@@ -25,7 +33,7 @@
   - [x] Límite de intentos por dirección (30 en 10 min) y bloqueo de RUT inexistentes igual al de los reales. Sin límite global, a propósito. Detrás de un proxy hace falta `CABECERA_IP_CLIENTE`; el nginx de Docker ya la fija.
   - [x] `/docs`, `/redoc` y `/openapi.json` apagados salvo `API_DOCS=1`.
   - [x] `pip-audit` (solo marcaba `pip`, el instalador del entorno, ya actualizado) y `npm audit` (producción en 0; quedan 7 «high» en `shadcn`, herramienta de desarrollo que no llega al navegador).
-  - [ ] Falta cuando exista el túnel: que `cloudflared` entregue la dirección real (`CF-Connecting-IP`) al límite de intentos. Hoy, por el túnel, todos parecerían venir de la misma dirección y el límite por IP afectaría a todos juntos.
+  - [x] Que `cloudflared` entregue la dirección real al límite de intentos: con `CABECERA_IP_CLIENTE=cf-connecting-ip` (y `CONEXION_DIRECTA_ES_LOCAL=1`) el límite usa la de cada visitante y una conexión por el túnel nunca cuenta como red del colegio (`tests/test_sitio_web.py`, con cabeceras simuladas). **Confirmado con un túnel real de Cloudflare (2026-11-28)**, que además encontró y permitió corregir un error: con la cabecera configurada, los PC del colegio que se conectan directo dejaban de contar como red local (se agregó `CONEXION_DIRECTA_ES_LOCAL=1`, que Docker no usa).
 - [x] Agregar `.env` a `.dockerignore` (hecho 2026-09-29, junto con el `.env.example` de la Fase 2).
 
 ## Checklist antes de la demo
@@ -44,4 +52,4 @@
 
 - Ejecutar el `.exe` generado por PyInstaller en una máquina limpia (sin Python instalado) y confirmar que arranca.
 - Acceder a una vista de alumno/UTP desde fuera de la red del colegio a través del túnel, y confirmar que la pantalla de control de clase en vivo **no** es alcanzable desde ahí.
-- Confirmar que un cambio hecho en `escuela.db` local se refleja en la réplica de Turso en un tiempo razonable.
+- ~~Confirmar la réplica de Turso~~ (descartada).
