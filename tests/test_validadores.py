@@ -32,7 +32,7 @@ def test_rut_vacio():
     assert validar_rut(None) is False
 
 
-def test_el_piso_del_rut_de_alumno_es_22_8_millones():
+def test_el_piso_del_rut_de_alumno_es_22_4_millones():
     from nucleo.validadores import rut_de_alumno_plausible
 
     assert rut_de_alumno_plausible("23112233-8") is True

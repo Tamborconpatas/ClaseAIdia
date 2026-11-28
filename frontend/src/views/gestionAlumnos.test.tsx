@@ -7,7 +7,7 @@
 import { act, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FilaAlumno } from '@/components/GestionAlumnos'
+import { AgregarAlumno, FilaAlumno } from '@/components/GestionAlumnos'
 import { SesionProvider } from '@/lib/sesion'
 import { Entrada } from '@/views/Entrada'
 
@@ -111,5 +111,50 @@ describe('fila de alumno con la marca «Revisar nombre»', () => {
     expect(document.body.textContent).not.toContain('Revisar nombre')
     expect(boton('está bien')).toBeUndefined()
     for (const accion of ['Corregir el nombre', 'Mover de curso', 'Sacar del curso', 'Eliminar al alumno']) expect(boton(accion)).toBeTruthy()
+  })
+})
+
+
+describe('el UTP agrega a un alumno que no puede unirse solo', () => {
+  it('manda el RUT limpio y el nombre, y muestra el código de un solo uso con su vencimiento', async () => {
+    const llamadas: { ruta: string; cuerpo: Record<string, unknown> | null }[] = []
+    const avisos: string[] = []
+    vi.stubGlobal('fetch', async (ruta: string, init?: RequestInit) => {
+      llamadas.push({ ruta, cuerpo: init?.body ? JSON.parse(String(init.body)) : null })
+      return json({ codigo: 'K7M2QX', vence: '2026-11-28T15:30:00Z' }, 201)
+    })
+    await montar(<AgregarAlumno cursoId={4} onAgregado={(a) => avisos.push(a)} />)
+    await act(async () => boton('Agregar un alumno')!.click())
+    await escribir('RUT del alumno', '21.000.001-1')
+    await escribir('Nombre completo', 'Mateo Soto')
+    await act(async () => boton('Agregar al curso')!.click())
+    await act(async () => void (await new Promise((r) => setTimeout(r, 20))))
+
+    expect(llamadas.find((l) => l.ruta.endsWith('/cursos/4/alumnos'))!.cuerpo).toEqual({ rut: '210000011', nombre: 'Mateo Soto' })
+    const estado = document.querySelector('[role="status"]')
+    expect(estado?.textContent).toContain('K7M2QX')
+    expect(estado?.textContent).toContain('Mateo Soto')
+    expect(estado?.textContent).toContain('Olvidé mi PIN')
+    expect(avisos).toEqual(['Mateo Soto quedó en el curso.'])
+  })
+
+  it('no envía un RUT con el dígito verificador malo y muestra lo que respondió el servidor si lo rechaza', async () => {
+    let enviadas = 0
+    vi.stubGlobal('fetch', async () => {
+      enviadas++
+      return json({ detail: 'Ese RUT ya tiene una cuenta: si es de un alumno de otro curso, muévelo desde ese curso' }, 409)
+    })
+    await montar(<AgregarAlumno cursoId={4} onAgregado={() => {}} />)
+    await act(async () => boton('Agregar un alumno')!.click())
+    await escribir('RUT del alumno', '21.000.001-9')
+    await escribir('Nombre completo', 'Mateo Soto')
+    await act(async () => boton('Agregar al curso')!.click())
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('RUT inválido')
+    expect(enviadas).toBe(0)
+
+    await escribir('RUT del alumno', '21.000.001-1')
+    await act(async () => boton('Agregar al curso')!.click())
+    await act(async () => void (await new Promise((r) => setTimeout(r, 20))))
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('ya tiene una cuenta')
   })
 })

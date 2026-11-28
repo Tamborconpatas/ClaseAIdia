@@ -9,7 +9,7 @@
 Con el servidor a la vista (sin proxy delante), es la de la conexión. Detrás del nginx del despliegue con Docker toda
 conexión llega desde el contenedor del proxy; ahí `CABECERA_IP_CLIENTE` nombra la cabecera donde el proxy escribe la
 dirección real (y la sobrescribe siempre, nunca la copia del cliente). Esa cabecera solo se cree si la conexión viene de
-una dirección privada o local, es decir, del proxy. Una conexión local que NO trae la cabecera se trata como desconocida (con Docker nginx siempre la escribe) salvo que
+una dirección privada o local, es decir, del proxy (con `CONEXION_DIRECTA_ES_LOCAL=1`, solo si viene de loopback, donde corre el túnel). Una conexión local que NO trae la cabecera se trata como desconocida (con Docker nginx siempre la escribe) salvo que
 se declare `CONEXION_DIRECTA_ES_LOCAL=1` (servidor portable con túnel: los PC de la sala llegan directo). Nada de esto se configura si el servidor es
 alcanzable desde internet sin pasar por el proxy.
 """
@@ -44,6 +44,10 @@ def ip_del_cliente(request: Request):
         return directa
     if directa is None or not (directa.is_private or directa.is_loopback or directa.is_link_local):
         return directa  # no viene del proxy: la cabecera sería inventada por el cliente
+    if conexion_directa_es_local() and not directa.is_loopback:
+        # Servidor portable con túnel: cloudflared corre en el mismo equipo y llega por loopback. Un PC o teléfono de la red del colegio llega desde su propia dirección privada y
+        # podría escribir la cabecera a mano (para saltarse el límite de intentos de login): su cabecera no se cree.
+        return directa
     crudo = request.headers.get(cabecera)
     if crudo is None:
         # Con Docker todo pasa por nginx, que siempre escribe la cabecera: si falta, algo falló y no se sabe quién es (se cierra). Con el servidor portable y un

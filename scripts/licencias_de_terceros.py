@@ -13,7 +13,9 @@ import importlib.metadata as md
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -22,19 +24,24 @@ DECLARADAS = {"torch": "BSD-3-Clause (declarada por PyTorch; la metadata local v
 DECLARADAS_NPM = {"khroma": "MIT (según su archivo LICENSE; su package.json no lo declara)"}
 
 
+# Lo que se da por permisivo se nombra; todo lo demás (propietaria, «SEE LICENSE IN…», CC-BY-SA, EUPL, SSPL, BUSL…) va a «revisar» para que no pase sin que alguien lo mire.
+_PERMISIVA = re.compile(r"\b(MIT|BSD|APACHE|ISC|PSF|PYTHON|ZLIB|UNLICENSE|CC0|0BSD|HPND|BLUEOAK|PUBLIC DOMAIN|WTFPL|ARTISTIC)\b")
+
+
 def _familia(licencia: str) -> str:
     u = licencia.upper()
-    if "AGPL" in u:
+    if "DESCONOCIDA" in u:
+        return "revisar"
+    elegible = bool(_PERMISIVA.search(u)) and " OR " in u  # doble licencia con una opción permisiva: se usa esa
+    if "AGPL" in u or "AFFERO" in u:
         return "AGPL"
-    if re.search(r"\bGPL|GNU GENERAL", u) and "LGPL" not in u and "OR GPL" not in u:
+    if re.search(r"\bGPL|GNU GENERAL", u) and "LGPL" not in u and not elegible:
         return "GPL"
     if "LGPL" in u or "LESSER" in u:
         return "LGPL"
     if "MPL" in u or "MOZILLA" in u:
         return "MPL"
-    if "DESCONOCIDA" in u:
-        return "revisar"
-    return "permisiva"
+    return "permisiva" if _PERMISIVA.search(u) else "revisar"
 
 
 def _licencia_python(d: md.Distribution) -> str:
@@ -59,7 +66,13 @@ def python() -> tuple[list[tuple[str, str, str]], list[tuple[str, str, str]]]:
 
 def npm() -> tuple[list[tuple[str, str, str]], list[tuple[str, str, str]]]:
     frontend = RAIZ / "frontend"
-    salida = subprocess.run(["npm", "ls", "--omit=dev", "--all", "--parseable"], cwd=frontend, capture_output=True, text=True).stdout.splitlines()
+    ejecutable = shutil.which("npm")  # en Windows es npm.cmd: sin `which` el proceso no lo encuentra
+    if not ejecutable:
+        sys.exit("No se encontró npm: hace falta para leer las licencias de la interfaz.")
+    r = subprocess.run([ejecutable, "ls", "--omit=dev", "--all", "--parseable"], cwd=frontend, capture_output=True, text=True)
+    if r.returncode != 0 or not (frontend / "node_modules").is_dir():  # sin node_modules todo saldría «DESCONOCIDA» y se pisaría el archivo bueno
+        sys.exit(f"`npm ls` falló (¿falta `npm install` en frontend/?): {r.stderr.strip()[:300]}")
+    salida = r.stdout.splitlines()
     todos: dict[str, tuple[str, str, str]] = {}
     for ruta in salida:
         archivo = Path(ruta) / "package.json"
@@ -111,6 +124,7 @@ Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.
   (la interfaz se puede reconstruir desde este repositorio).
 - **`soxr` (LGPL-2.1 o posterior)** lo usa `librosa` para cambiar la frecuencia del audio: misma lógica que el punto anterior si se reparte empaquetado.
 - **Copyleft de archivo (MPL-2.0)**: `certifi`, `tqdm`, DOMPurify (se usa bajo Apache 2.0, que elige su doble licencia) y `lightningcss` (herramienta de compilación, no llega al navegador). Basta con no modificarlos y citarlos.
+- **Copyleft de archivo (EPL-2.0)**: `elkjs`, que la interfaz trae por Mermaid (calcula la posición de los diagramas). Se puede usar; al repartir hay que incluir su licencia y, si alguien modifica sus archivos, esos cambios siguen bajo EPL-2.0. No afecta la licencia de nuestro código (no se reverificó en su repositorio). Lo detectó la clasificación estricta del generador.
 - **Doble licencia**: `jszip` (MIT o GPL-3.0) se usa bajo MIT.
 - **Tipografía**: Geist (OFL-1.1) se reparte con su licencia, que permite usarla y empaquetarla.
 """

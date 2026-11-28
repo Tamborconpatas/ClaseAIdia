@@ -115,6 +115,9 @@ def test_con_el_tunel_configurado_los_equipos_del_colegio_que_se_conectan_direct
     assert ip_cliente.ip_del_cliente(pedido("127.0.0.1", cf_connecting_ip="no-es-una-ip")) is None  # ilegible: desconocida, nunca local
     assert es_red_local(pedido("127.0.0.1", cf_connecting_ip="no-es-una-ip")) is False
     assert str(ip_cliente.ip_del_cliente(pedido("93.184.216.34", cf_connecting_ip="192.168.1.9"))) == "93.184.216.34"  # directo desde internet: la cabecera inventada no vale
+    # un equipo de la red del colegio no puede inventar la cabecera para cambiar de dirección y saltarse el límite de intentos
+    assert str(ip_cliente.ip_del_cliente(pedido("192.168.1.77", cf_connecting_ip="203.0.113.99"))) == "192.168.1.77"
+    assert es_red_local(pedido("192.168.1.77", cf_connecting_ip="203.0.113.99")) is True  # sigue siendo un equipo del colegio
 
 
 def test_sin_declarar_la_conexion_directa_una_conexion_sin_cabecera_sigue_cerrada(monkeypatch):

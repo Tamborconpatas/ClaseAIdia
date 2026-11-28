@@ -4,6 +4,8 @@
 # Uso comercial restringido para terceros por la Commons Clause v1.0; el titular conserva todos sus derechos.
 # Términos completos en el archivo LICENSE de la raíz.
 
+import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -11,9 +13,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from infraestructura.basedatos import obtener_db
 from infraestructura.modelos_orm import AlumnoCurso, Bloque, Curso, RolNombre, Usuario, UsuarioRol
-from infraestructura.seguridad import hashear_secreto, verificar_secreto
+from infraestructura.seguridad import VIGENCIA_CODIGO_RESET_MINUTOS, ahora_utc, hashear_secreto, verificar_secreto
 from interfaz.api.dependencias_auth import emitir_token, requiere_rol, rol_principal, usuario_actual
 from interfaz.api.esquemas import (
+    AlumnoAgregarIn,
     AlumnoMoverIn,
     BloqueCrear,
     BloqueOut,
@@ -24,6 +27,7 @@ from interfaz.api.esquemas import (
     CursoCrear,
     CursoOut,
     CursoRenombrar,
+    ResetPinOut,
     TokenOut,
     UnirseCursoIn,
     pin_es_facil,
@@ -32,6 +36,7 @@ from interfaz.api.rutas_auth import registrar_resultado_intento, verificar_bloqu
 from interfaz.api.rutas_bloques import verificar_bloque
 from nucleo.codigos import generar_codigo_invitacion
 from nucleo.nombres import suena_a_broma
+from nucleo.validadores import rut_de_alumno_plausible, rut_encaja_con_el_curso
 from servicios import servicio_conexiones
 
 router = APIRouter(prefix="/cursos", tags=["cursos"])
@@ -103,6 +108,14 @@ def unirse_curso(datos: UnirseCursoIn, request: Request, db: Session = Depends(o
 
     usuario = db.query(Usuario).filter_by(rut=datos.rut).first()
     if usuario is None:
+        # Una cuenta nueva: el RUT debe parecer el de un alumno y el de este curso. A quien ya tiene cuenta (p. ej. agregado por el UTP) no se le exige.
+        if not rut_de_alumno_plausible(datos.rut):
+            raise HTTPException(status_code=422, detail="Ese RUT no parece el de un alumno real: revisa que lo hayas escrito bien. Si está bien, pídele al UTP que te agregue")
+        if not rut_encaja_con_el_curso(datos.rut, _ruts_del_curso(db, curso.id)):
+            raise HTTPException(
+                status_code=422,
+                detail=f"Ese RUT no se parece al de los alumnos del curso {curso.nombre}: revisa que lo hayas escrito bien. Si está bien, pídele al UTP que te agregue",
+            )
         if pin_es_facil(datos.pin):
             raise HTTPException(status_code=422, detail="PIN demasiado fácil de adivinar (repetido o secuencia)")
         broma = suena_a_broma(datos.nombre)
@@ -219,6 +232,35 @@ def alumnos_del_curso(
         .order_by(Usuario.nombre)
         .all()
     )
+
+
+def _ruts_del_curso(db: Session, curso_id: int) -> list[str]:
+    return [r for (r,) in db.query(Usuario.rut).join(AlumnoCurso, AlumnoCurso.usuario_id == Usuario.id).filter(AlumnoCurso.curso_id == curso_id).all()]
+
+
+@router.post("/{curso_id}/alumnos", response_model=ResetPinOut, status_code=201)
+def agregar_alumno(
+    curso_id: int, datos: AlumnoAgregarIn, db: Session = Depends(obtener_db), utp: Usuario = Depends(requiere_rol(RolNombre.UTP))
+):
+    """El UTP agrega a un alumno que no puede unirse solo (p. ej. un RUT menor al mínimo): la cuenta queda sin PIN y se devuelve un código de un solo uso
+    (el mismo del reseteo de PIN) que el UTP le da en persona; con él elige su PIN en «Olvidé mi PIN». No se mira el mínimo ni el rango del curso."""
+    curso = _curso_visible_o_404(curso_id, utp, db)
+    if db.query(Usuario.id).filter_by(rut=datos.rut).first() is not None:
+        raise HTTPException(status_code=409, detail="Ese RUT ya tiene una cuenta: si es de un alumno de otro curso, muévelo desde ese curso")
+    _exigir_cupo(db, curso)
+    codigo = generar_codigo_invitacion()
+    vence = ahora_utc() + datetime.timedelta(minutes=VIGENCIA_CODIGO_RESET_MINUTOS)
+    usuario = Usuario(rut=datos.rut, nombre=datos.nombre, colegio_id=curso.colegio_id, pin_hash=None, codigo_reset_hash=hashear_secreto(codigo), codigo_reset_vence=vence)
+    usuario.roles = [UsuarioRol(rol=RolNombre.ALUMNO)]
+    db.add(usuario)
+    try:
+        db.flush()
+    except IntegrityError as e:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Ese RUT ya tiene una cuenta") from e
+    db.add(AlumnoCurso(usuario_id=usuario.id, curso_id=curso.id))
+    db.commit()
+    return ResetPinOut(codigo=codigo, vence=vence)
 
 
 def _exigir_sin_otro_curso(db: Session, usuario_id: int, curso_id: int) -> None:
