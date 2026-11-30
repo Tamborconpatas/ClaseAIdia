@@ -10,6 +10,7 @@
   paquete, que se reemplaza al actualizar. Con el código fuente, la raíz del proyecto.
 - **Recursos** (migraciones de la base y la interfaz ya compilada): dentro del paquete (`_internal`).
 """
+import os
 import sys
 from pathlib import Path
 
@@ -25,8 +26,10 @@ def carpeta_de_recursos() -> Path:
 
 
 def carpeta_web() -> Path | None:
-    """La interfaz compilada (`npm run build`), si existe: empaquetada en `web\\` o, con el código fuente, `frontend/dist`."""
-    for carpeta in (carpeta_de_recursos() / "web", carpeta_de_datos() / "frontend" / "dist"):
+    """La interfaz compilada (`npm run build`), si existe: la de `CARPETA_WEB` (si se pide otra), la empaquetada en `web\\` o, con el
+    código fuente, `frontend/dist`."""
+    pedida = os.environ.get("CARPETA_WEB", "").strip()
+    for carpeta in ([Path(pedida)] if pedida else []) + [carpeta_de_recursos() / "web", carpeta_de_datos() / "frontend" / "dist"]:
         if (carpeta / "index.html").is_file():
             return carpeta
     return None

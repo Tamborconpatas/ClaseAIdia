@@ -30,8 +30,8 @@ from interfaz.api import (
     rutas_estado,
     rutas_grabaciones,
     rutas_usuarios,
+    sitio_web,
 )
-from interfaz.api.web import servir_interfaz
 from servicios import servicio_ajustes, servicio_grabacion, servicio_modelos, servicio_respaldo
 
 # Orígenes explícitos de desarrollo (nunca "*" en producción, por CLAUDE.md).
@@ -74,9 +74,9 @@ async def _vigilante(fabrica):
             traceback.print_exc()
 
 
-def crear_app(vigilar: bool = False, web: Path | None = None) -> FastAPI:
+def crear_app(vigilar: bool = False, carpeta_web: Path | None = None) -> FastAPI:
     """`vigilar` enciende el corte automático de grabaciones (lo usa api.py; los tests lo dejan apagado
-    para no tocar la base real). `web` es la carpeta de la interfaz compilada: si se da, el propio servidor la entrega."""
+    para no tocar la base real). `carpeta_web`: la interfaz ya compilada (`frontend/dist`), para servirla desde el mismo servidor."""
 
     @asynccontextmanager
     async def ciclo(_app):
@@ -153,7 +153,7 @@ def crear_app(vigilar: bool = False, web: Path | None = None) -> FastAPI:
     app.include_router(rutas_cierre_anio.router)
     app.include_router(rutas_estado.router)
 
-    if web is not None:
-        servir_interfaz(app, web)  # al final: lo último que se agrega como middleware es lo más externo
+    if carpeta_web is not None:
+        sitio_web.montar(app, carpeta_web)  # al final: las rutas de la API van primero
 
     return app

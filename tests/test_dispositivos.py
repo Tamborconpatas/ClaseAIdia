@@ -36,9 +36,9 @@ def test_cuentas_conectadas_y_origen_de_un_nombre_por_revisar(cliente, colegio_i
         return cliente.post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": rut, "nombre": nombre, "pin": "482915", "confirmar_nombre": confirmar}, headers=cabeceras)
 
     # Un teléfono crea una cuenta con un nombre que suena a broma; el mismo teléfono entra luego con otra cuenta normal.
-    broma = unirse("Armando Casas", "21000001-1", equipo(CODIGO_A, PIXEL), confirmar=True)
-    normal = unirse("Juan Soto", "21000002-K", equipo(CODIGO_A, PIXEL))
-    otro = unirse("Pedro Pérez", "21000003-8", equipo(CODIGO_B, PC_FIREFOX))
+    broma = unirse("Armando Casas", "23000001-8", equipo(CODIGO_A, PIXEL), confirmar=True)
+    normal = unirse("Juan Soto", "23000002-6", equipo(CODIGO_A, PIXEL))
+    otro = unirse("Pedro Pérez", "23000003-4", equipo(CODIGO_B, PC_FIREFOX))
     for r in (broma, normal, otro):
         assert r.status_code == 200
     # Estar conectado = hacer algo con la sesión desde ese equipo.
@@ -88,7 +88,7 @@ def test_los_equipos_sin_uso_se_borran_a_los_30_dias(cliente, colegio_id, header
 
 def test_el_panel_es_solo_del_utp_y_de_su_colegio(cliente, colegio_id, headers_utp, otro_colegio):
     curso = cliente.post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=headers_utp).json()
-    r = cliente.post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "21000001-1", "nombre": "Juan Soto", "pin": "482915"}, headers=equipo(CODIGO_A, PIXEL))
+    r = cliente.post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23000001-8", "nombre": "Juan Soto", "pin": "482915"}, headers=equipo(CODIGO_A, PIXEL))
     alumno = {"Authorization": f"Bearer {r.json()['access_token']}", **equipo(CODIGO_A, PIXEL)}
     assert cliente.get("/estado", headers=alumno).status_code == 403
     assert cliente.get("/estado").status_code == 401
