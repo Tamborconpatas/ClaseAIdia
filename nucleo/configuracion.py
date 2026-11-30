@@ -6,8 +6,25 @@
 
 import os
 import json
+import secrets
+from pathlib import Path
 
 CONFIG_FILE = "transcriber_config.json"
+
+
+def asegurar_env(env: Path, ejemplo: Path) -> bool:
+    """Deja un `.env` con `JWT_SECRET_KEY` (sin ella las sesiones se cierran en cada reinicio). True si hubo que crearlo o completarlo."""
+    lineas = (env if env.exists() else ejemplo).read_text(encoding="utf-8").splitlines()
+    for i, linea in enumerate(lineas):
+        if linea.split("=", 1)[0].strip() == "JWT_SECRET_KEY":
+            if linea.split("=", 1)[1].strip().strip("\"'"):
+                return False
+            lineas[i] = f"JWT_SECRET_KEY={secrets.token_hex(32)}"
+            break
+    else:
+        lineas.append(f"JWT_SECRET_KEY={secrets.token_hex(32)}")
+    env.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    return True
 
 
 def cargar_env(ruta=".env"):

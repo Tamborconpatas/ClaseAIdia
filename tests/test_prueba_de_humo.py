@@ -139,14 +139,20 @@ def test_exigir_explica_que_paso_con_las_palabras_del_servidor():
 
 def test_los_argumentos_de_la_linea_de_comandos(monkeypatch, tmp_path, capsys):
     llamadas = []
-    monkeypatch.setattr(ph, "correr", lambda audio, espera, conservar: llamadas.append((audio, espera, conservar)) or 0)
+    monkeypatch.setattr(ph, "correr", lambda audio, espera, conservar, exe=None: llamadas.append((audio, espera, conservar, exe)) or 0)
     assert ph.main([]) == 0
     clase = tmp_path / "clase.wav"
     clase.write_bytes(b"x")
     assert ph.main(["--audio", str(clase), "--espera", "30", "--conservar"]) == 0
-    assert llamadas == [(None, 900.0, False), (clase, 30.0, True)]
+    assert llamadas == [(None, 900.0, False, None), (clase, 30.0, True, None)]
     assert ph.main(["--audio", str(tmp_path / "no_existe.wav")]) == 1
     assert "No existe el audio" in capsys.readouterr().out and len(llamadas) == 2  # no llegó a correr
+    programa = tmp_path / "ClaseAIdia.exe"
+    programa.write_bytes(b"x")
+    assert ph.main(["--exe", str(programa)]) == 0  # el programa portable en lugar del código fuente
+    assert llamadas[-1] == (None, 900.0, False, programa.resolve())
+    assert ph.main(["--exe", str(tmp_path / "no_existe.exe")]) == 1
+    assert "No existe el programa" in capsys.readouterr().out and len(llamadas) == 3
 
 
 def test_solo_se_muestran_los_avisos_del_equipo():

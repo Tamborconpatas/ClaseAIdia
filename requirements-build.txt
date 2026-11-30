@@ -1,0 +1,6 @@
+# Solo para armar el programa portable de Windows (`python -m scripts.construir_exe`); el colegio no lo necesita.
+# Versiones fijadas: una distinta del empaquetador puede cambiar qué archivos entran y romper el .exe sin avisar.
+# Última verificación (2026-11-30): Windows 11, Python 3.12.10.
+-r requirements.txt
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
