@@ -25,8 +25,14 @@ Como usarlo
 
 4. Cosas que Windows puede preguntar la primera vez:
    - SmartScreen: el programa no esta firmado. "Mas informacion" -> "Ejecutar de todos modos".
-   - Firewall: permite el acceso a redes privadas; si no, los otros equipos del colegio no podran entrar.
-     (Si la cuenta no es de administrador, puede que alguien con permisos tenga que aceptarlo.)
+   - Firewall: cuando aparezca el aviso de Windows ("Firewall de Windows Defender ha bloqueado algunas caracteristicas de esta
+     aplicacion"), marca "Redes privadas" Y "Redes publicas" y pulsa "Permitir acceso". Si en cambio se pulsa Cancelar o el aviso
+     no se contesta, Windows deja una regla que BLOQUEA al programa en esa carpeta: desde el mismo equipo todo parece funcionar,
+     pero los demas equipos del colegio no podran entrar. Si no se puede aceptar (cuenta sin administrador), alguien con permisos debe
+     abrir PowerShell como administrador y correr, con la ruta de esta carpeta:
+         Get-NetFirewallRule -DisplayName claseaidia.exe | Remove-NetFirewallRule
+         New-NetFirewallRule -DisplayName ClaseAIdia -Direction Inbound -Program "C:\ClaseAIdia\ClaseAIdia.exe" -Action Allow
+     La regla es por carpeta: si se mueve el programa a otra ruta, Windows vuelve a preguntar.
 
 Para quien administra el servidor (doble clic, sin escribir comandos)
 ---------------------------------------------------------------------
@@ -38,7 +44,7 @@ Para quien administra el servidor (doble clic, sin escribir comandos)
 
 Actualizar
 ----------
-Cierra el servidor y reemplaza esta carpeta por la nueva CONSERVANDO los archivos .env, escuela.db y las carpetas
-logs\, respaldos\ y certs\. La base se actualiza sola al arrancar.
+Cierra el servidor y reemplaza esta carpeta por la nueva CONSERVANDO los archivos .env, escuela.db y transcriber_config.json,
+y las carpetas logs\, respaldos\ y certs\ (todo lo demas es del programa y se reemplaza). La base se actualiza sola al arrancar.
 
 Mas informacion: README del proyecto (seccion "Programa portable") y licencias\LEEME.txt (licencias de lo que se reparte).
