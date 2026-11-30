@@ -48,6 +48,17 @@ datas += collect_data_files("faster_whisper")  # silero_vad.onnx, que usa el fil
 
 binaries = collect_dynamic_libs("ctranslate2") + collect_dynamic_libs("av") + collect_dynamic_libs("soundfile")
 
+# El runtime de Visual C++ (msvcp140 y compañía) va dentro del paquete: un Windows limpio no lo trae y sin él torch y ctranslate2 no
+# cargan («Microsoft Visual C++ Redistributable is not installed», comprobado el 2026-11-30 en un Windows 11 recién instalado). Se toma de
+# System32 de la máquina que arma el paquete (la instala vc_redist.x64.exe); Microsoft permite repartir estas DLL junto a la aplicación.
+_sistema = Path(r"C:\Windows\System32")
+_vc = [d for patron in ("msvcp140*.dll", "vcruntime140*.dll", "concrt140.dll", "vcomp140.dll") for d in sorted(_sistema.glob(patron))
+       if "_clr" not in d.name]  # las *_clr0400 son de .NET, no del runtime de C++
+if sys.platform == "win32":
+    if not (_sistema / "msvcp140.dll").is_file():
+        raise SystemExit("Falta el runtime de Visual C++ en esta máquina: instala https://aka.ms/vs/17/release/vc_redist.x64.exe y vuelve a armar.")
+    binaries += [(str(d), ".") for d in _vc]
+
 # Lo que se importa por nombre en tiempo de ejecución o por carga perezosa: PyInstaller no lo ve solo.
 hiddenimports = []
 for paquete in ("interfaz", "servicios", "infraestructura", "nucleo", "alembic", "uvicorn", "argon2", "faster_whisper", "librosa"):

@@ -13,5 +13,9 @@ libx264 y libx265 (_internal\av.libs)
   Codificadores de video con licencia GNU GPL v2 o posterior, que vienen dentro de PyAV ("av") sin modificar.
   Textos: GPL-2.0.txt y GPL-3.0.txt. Donde esta su codigo fuente y la oferta por escrito: CODIGO_FUENTE_GPL.txt.
 
+Runtime de Visual C++ (msvcp140.dll, vcruntime140.dll y demas, en _internal)
+  Microsoft Visual C++ Redistributable 2015-2022: Microsoft permite repartir estas DLL junto a la aplicacion. Van dentro
+  porque un Windows recien instalado no las trae y sin ellas el programa no arranca.
+
 El resto de las librerias de Python que trae la carpeta (_internal) conserva cada una su propia licencia dentro de su
 carpeta. ClaseAIdia se rige por la Licencia Apache v2.0 con la Commons Clause v1.0 (archivos LICENSE y NOTICE).
