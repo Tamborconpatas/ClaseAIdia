@@ -7,4 +7,4 @@
 """Versión del programa portable: la usan el `.exe` (Propiedades -> Detalles), el nombre del zip del release y el aviso de arranque.
 Es el único lugar donde se cambia."""
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
