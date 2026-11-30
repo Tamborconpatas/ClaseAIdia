@@ -243,3 +243,13 @@ def test_las_licencias_gpl_que_van_en_el_paquete_estan_y_la_oferta_nombra_las_do
     oferta = (carpeta / "CODIGO_FUENTE_GPL.txt").read_text(encoding="utf-8")
     for pieza in ("libx264", "libx265", "videolan/x264", "videolan/x265", "OFERTA POR ESCRITO"):
         assert pieza in oferta
+
+
+def test_el_instalador_del_servidor_crea_la_regla_del_cortafuegos_y_el_script_va_en_el_paquete():
+    carpeta = Path(__file__).resolve().parent.parent / "scripts" / "windows"
+    instalar = (carpeta / "instalar.ps1").read_text(encoding="utf-8")
+    regla = (carpeta / "cortafuegos.ps1").read_text(encoding="utf-8")
+    assert "cortafuegos.ps1" in instalar
+    assert instalar.index("Cortafuegos\n") < instalar.index("Start-ScheduledTask")  # antes de arrancar: si no, Windows deja un bloqueo
+    assert "Action Block" in regla or "'Block'" in regla  # borra los bloqueos, que ganan sobre cualquier permitir
+    assert "New-NetFirewallRule" in regla and "-Action Allow" in regla
