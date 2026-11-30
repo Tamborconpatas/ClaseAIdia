@@ -1,0 +1,27 @@
+ClaseAIdia - programa portable para Windows
+============================================
+
+No necesita instalador, ni Python, ni permisos de administrador.
+
+1. Descomprime esta carpeta donde quieras (por ejemplo C:\ClaseAIdia). Evita carpetas que se sincronizan o se vacian solas.
+
+2. Probar (una ventana): doble clic en ClaseAIdia.exe. La primera vez crea su clave de sesion (.env) y la base de datos
+   (escuela.db) en esta misma carpeta. Abre http://localhost:8000 en el navegador: la primera vez pide crear el colegio y la
+   cuenta del UTP. Para detenerlo, cierra la ventana.
+
+3. Dejarlo como servidor 24/7 (recomendado): doble clic en scripts\windows\instalar_servidor.bat. Arranca solo al iniciar sesion
+   en Windows, se levanta de nuevo si se cae y evita que el equipo se suspenda. Para quitarlo: scripts\windows\quitar_servidor.bat.
+   Lo que escribe el servidor queda en la carpeta logs\.
+
+4. Cosas que Windows puede preguntar la primera vez:
+   - SmartScreen: el programa no esta firmado. "Mas informacion" -> "Ejecutar de todos modos".
+   - Firewall: permite el acceso a redes privadas; si no, los otros equipos del colegio no podran entrar.
+
+5. Hace falta aparte:
+   - Ollama (https://ollama.com) para escribir los resumenes; el modelo se descarga desde "Ajustes" dentro de la aplicacion.
+   - Internet la primera vez que se transcribe una clase: Whisper baja su modelo (unos 460 MB).
+
+Actualizar: cierra el servidor y reemplaza esta carpeta por la nueva CONSERVANDO los archivos .env, escuela.db y las carpetas
+logs\, respaldos\ y certs\. La base se actualiza sola al arrancar.
+
+Mas informacion: README del proyecto (seccion "Programa portable") y licencias\LEEME.txt (licencias de lo que se reparte).

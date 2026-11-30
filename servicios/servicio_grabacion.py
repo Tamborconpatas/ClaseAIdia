@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from infraestructura.seguridad import ahora_utc as reloj_de_revision
 from nucleo import modelos_ia
 from nucleo.disco import espacio_en_disco
+from nucleo.empaquetado import carpeta_de_datos, comando_del_trabajador
 from nucleo.memoria import esperar_memoria
 from servicios import servicio_ajustes, servicio_conexiones, servicio_conservacion
 from servicios.trabajador import CODIGO_SIN_MEMORIA
@@ -51,8 +52,8 @@ LIMPIEZA_POR_DEFECTO = "light_dsp"
 # Minutos después del término del bloque en que la grabación se corta sola (por si el profesor olvida terminarla).
 # El procesamiento de una clase corre en un proceso aparte (servicios/trabajador.py) para que, si se queda sin memoria,
 # caiga solo él y no el servidor que atiende a alumnos y profesores.
-RAIZ_DEL_PROYECTO = Path(__file__).resolve().parent.parent
-COMANDO_TRABAJADOR = [sys.executable, "-m", "servicios.trabajador"]
+RAIZ_DEL_PROYECTO = carpeta_de_datos()  # con el .exe portable es la carpeta del programa (ahí viven la base, el .env y los registros)
+COMANDO_TRABAJADOR = comando_del_trabajador()
 MEMORIA_MINIMA_GB = float(os.environ.get("MEMORIA_MINIMA_PROCESAMIENTO_GB", "2.5"))  # libre para empezar (Whisper por tramos usa < 2)
 ESPERA_MEMORIA_S = 600  # cuánto espera a que haya esa memoria antes de dejar la clase en error
 TIEMPO_MAXIMO_S = float(os.environ.get("TIEMPO_MAXIMO_PROCESAMIENTO_HORAS", "4")) * 3600  # un procesamiento atascado no bloquea al servidor

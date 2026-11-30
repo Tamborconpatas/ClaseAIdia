@@ -15,6 +15,7 @@ from nucleo.configuracion import cargar_env  # noqa: E402
 # Antes de importar la app: infraestructura/seguridad.py lee JWT_SECRET_KEY al importarse.
 cargar_env()
 
-from interfaz.api.aplicacion import crear_app
+from interfaz.api.aplicacion import crear_app  # noqa: E402
+from nucleo.empaquetado import carpeta_web  # noqa: E402
 
-app = crear_app(vigilar=True)
+app = crear_app(vigilar=True, web=carpeta_web())  # con la interfaz compilada (el .exe, o `npm run build`), el servidor la entrega
