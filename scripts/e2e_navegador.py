@@ -177,7 +177,7 @@ def alumno_se_inscribe(navegador, vista: str, ancho: int, alto: int, nombre: str
     comprobar("rechaza un RUT falso", "no parece el de un alumno real" in errores_visibles(pg), errores_visibles(pg))
 
     paso(pg, "Nombre con grosería")
-    llenar_unirse(pg, "Juan Weon", rut(22400900))
+    llenar_unirse(pg, "Juan Weon", rut(22900900))
     pg.get_by_role("button", name="Unirme y entrar").click()
     pg.wait_for_timeout(600)
     comprobar("rechaza un nombre vetado", "no es válido" in errores_visibles(pg), errores_visibles(pg))
@@ -204,7 +204,7 @@ def un_rut_un_curso(navegador) -> None:
     ctx = navegador.new_context(viewport={"width": 1100, "height": 800})
     pg = ctx.new_page()
     paso(pg, "Sofía (8°A) intenta unirse a 8°B con el código de ese curso")
-    unirse(pg, "DEMO8B", "Sofía Contreras", "21000001-1")
+    unirse(pg, "DEMO8B", "Sofía Contreras", "23000001-8")
     pg.wait_for_timeout(800)
     comprobar("no se puede estar en dos cursos", "ya está en el curso 8°A" in errores_visibles(pg), errores_visibles(pg))
     ctx.close()
@@ -215,9 +215,9 @@ def una_sesion(navegador) -> None:
     a = navegador.new_context(viewport={"width": 1000, "height": 700}).new_page()
     b = navegador.new_context(viewport={"width": 1000, "height": 700}).new_page()
     paso(a, "Matías entra en el equipo A")
-    entrar_alumno(a, "21000002-K")
+    entrar_alumno(a, "23000002-6")
     paso(b, "Matías entra en el equipo B")
-    entrar_alumno(b, "21000002-K")
+    entrar_alumno(b, "23000002-6")
     paso(a, "El equipo A intenta seguir usando la app")
     ir(a, "Clases").click()
     a.get_by_role("heading", name="Entrar").wait_for(timeout=8000)
@@ -250,7 +250,7 @@ def estado_dispositivos(navegador) -> None:
 def descargar_pdf(navegador) -> None:
     print("\n[4b] «Guardar como PDF» descarga el archivo directo (no abre la impresión)")
     pg = navegador.new_context(viewport={"width": 1280, "height": 800}).new_page()
-    entrar_alumno(pg, "21000001-1")
+    entrar_alumno(pg, "23000001-8")
     paso(pg, "Abre una clase con material")
     ir(pg, "Clases").click()
     pg.get_by_text("Matemática").filter(visible=True).first.click()
@@ -276,7 +276,7 @@ def descargar_pdf(navegador) -> None:
 def clase_doble(navegador) -> None:
     print("\n[4] Clase doble (dos bloques seguidos = una clase)")
     pg = navegador.new_context(viewport={"width": 1280, "height": 800}).new_page()
-    entrar_alumno(pg, "21000001-1")
+    entrar_alumno(pg, "23000001-8")
     for indice, hora in ((0, "08:00"), (1, "08:45")):
         paso(pg, f"Abre la Matemática del lunes de las {hora}")
         ir(pg, "Horario").click()
@@ -334,7 +334,7 @@ def utp(navegador) -> None:
     ctx = navegador.new_context(viewport={"width": 390, "height": 844})
     al = ctx.new_page()
     paso(al, "Un alumno nuevo intenta unirse al curso lleno")
-    unirse(al, "DEMO8A", "Pedro Pérez", rut(22500001))
+    unirse(al, "DEMO8A", "Pedro Pérez", rut(22900501))
     al.wait_for_timeout(800)
     comprobar("el curso lleno rechaza al alumno", "está lleno" in errores_visibles(al), errores_visibles(al))
     ctx.close()
@@ -350,7 +350,7 @@ def utp(navegador) -> None:
     comprobar("corregir el nombre quita la marca", "Armando Cáceres" in pg.get_by_label("Alumnos del curso").inner_text() and pg.get_by_text("Revisar nombre").count() == 0)
 
     paso(pg, "Mueve a Alan Brito a 8°B")
-    filas.filter(has_text=rut(22400001)).first.get_by_role("button", name="Mover de curso").click()
+    filas.filter(has_text=rut(22900001)).first.get_by_role("button", name="Mover de curso").click()
     pg.get_by_label("Curso de destino de Alan Brito").select_option(label="8°B")
     pg.get_by_role("button", name="Mover", exact=True).click()
     pg.wait_for_timeout(700)
@@ -468,7 +468,7 @@ def accesibilidad(navegador) -> None:
         ctx = navegador.new_context(viewport={"width": 1280, "height": 900}, color_scheme=tema)
         pg = ctx.new_page()
         paso(pg, f"Modo {nombre_tema}: alumno con un nombre que pide confirmación")
-        unirse(pg, "DEMO8B", "Aitor Tilla", rut(22400020 + (tema == "dark")))
+        unirse(pg, "DEMO8B", "Aitor Tilla", rut(22900020 + (tema == "dark")))
         pg.get_by_role("alert").filter(has_text="quedará asociado").wait_for(timeout=5000)
         axe(pg, f"cuadro de confirmación del nombre ({nombre_tema})")
 
@@ -683,8 +683,8 @@ def main() -> int:
 
                 navegador.new_context = contexto_vigilado  # así toda página nueva queda vigilada
             recorridos = [
-                lambda: alumno_se_inscribe(navegador, "PC", 1280, 800, "Alan Brito", rut(22400001)),
-                lambda: alumno_se_inscribe(navegador, "celular", 390, 844, "Armando Casas", rut(22400002)),
+                lambda: alumno_se_inscribe(navegador, "PC", 1280, 800, "Alan Brito", rut(22900001)),
+                lambda: alumno_se_inscribe(navegador, "celular", 390, 844, "Armando Casas", rut(22900002)),
                 lambda: un_rut_un_curso(navegador),
                 lambda: una_sesion(navegador),
                 lambda: estado_dispositivos(navegador),

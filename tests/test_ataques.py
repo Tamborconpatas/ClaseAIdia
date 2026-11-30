@@ -107,7 +107,7 @@ def m(cliente, colegio_id, headers_utp, tmp_path, monkeypatch):
     curso = cliente.post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=headers_utp).json()
     bloque = {"tipo": "CLASE", "asignatura": "Matemática", "profesor_id": ana_id, "sala": "S1", "dia_semana": 0, "hora_inicio": "09:00", "hora_fin": "10:00"}
     bloque_id = cliente.post(f"/cursos/{curso['id']}/bloques", json=bloque, headers=headers_utp).json()["id"]
-    luis = cliente.post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "Luis", "pin": "482915"})
+    luis = cliente.post("/cursos/unirse", json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "Luis", "pin": "482915"})
     ana = cliente.post("/auth/login/staff", json={"rut": "5126663-3", "password": CLAVE}).json()["access_token"]
     grabacion = cliente.post("/grabaciones", json={"bloque_id": bloque_id}, headers=_con(ana)).json()
     with cliente.sesion() as db:
@@ -118,7 +118,7 @@ def m(cliente, colegio_id, headers_utp, tmp_path, monkeypatch):
     otro_colegio_id, otro_utp = _segundo_colegio(cliente)
     return {
         "c": cliente, "tmp": tmp_path, "colegio_id": colegio_id, "curso": curso, "curso_id": curso["id"], "bloque_id": bloque_id, "bloque": bloque,
-        "clase_id": clase_id, "grabacion_id": grabacion["id"], "ana_id": ana_id, "luis_id": ids_usuarios["11222333-9"], "utp_id": ids_usuarios["7654321-6"],
+        "clase_id": clase_id, "grabacion_id": grabacion["id"], "ana_id": ana_id, "luis_id": ids_usuarios["23112233-8"], "utp_id": ids_usuarios["7654321-6"],
         "utp": headers_utp, "ana": _con(ana), "luis": _con(luis.json()["access_token"]), "otro_utp": otro_utp, "otro_colegio_id": otro_colegio_id,
     }
 
@@ -191,7 +191,7 @@ def test_cada_ruta_rechaza_a_los_roles_que_no_le_tocan(m):
 
 def test_un_token_con_roles_inventados_no_da_poder_los_roles_salen_de_la_base(m):
     """Firmado con la clave de verdad pero con `roles` y `colegio_id` falsos: el servidor mira la base, no el token."""
-    payload = {"sub": str(m["luis_id"]), "rut": "11222333-9", "roles": ["UTP", "PROFESOR"], "colegio_id": m["otro_colegio_id"], "exp": 4102444800,
+    payload = {"sub": str(m["luis_id"]), "rut": "23112233-8", "roles": ["UTP", "PROFESOR"], "colegio_id": m["otro_colegio_id"], "exp": 4102444800,
                "v": jwt.decode(m["luis"]["Authorization"].split()[1], options={"verify_signature": False})["v"]}
     falso = jwt.encode(payload, seguridad.JWT_SECRET_KEY, algorithm="HS256")
     assert m["c"].get("/usuarios", headers=_con(falso)).status_code == 403
@@ -277,8 +277,8 @@ def _cuerpos(m):
         ("PUT", "/ajustes/fotos-pizarra", {"activada": False}, "utp"),
         ("POST", "/cursos/unirse", {"codigo_invitacion": m["curso"]["codigo_invitacion"], "rut": "13579246-7", "nombre": "Nuevo", "pin": "482915"}, None),
         ("POST", "/auth/login/staff", {"rut": "5126663-3", "password": CLAVE}, None),
-        ("POST", "/auth/login/alumno", {"rut": "11222333-9", "pin": "482915"}, None),
-        ("POST", "/auth/restablecer-pin", {"rut": "11222333-9", "codigo": "ABCDEF", "pin": "739158"}, None),
+        ("POST", "/auth/login/alumno", {"rut": "23112233-8", "pin": "482915"}, None),
+        ("POST", "/auth/restablecer-pin", {"rut": "23112233-8", "codigo": "ABCDEF", "pin": "739158"}, None),
         ("POST", "/auth/restablecer-password", {"rut": "5126663-3", "codigo": "ABCDEF", "password": "otra-clave-segura-9"}, None),
         ("POST", "/auth/setup", {"colegio_nombre": "Otro", "rut": "12345678-5", "nombre": "X", "password": CLAVE}, None),
     ]

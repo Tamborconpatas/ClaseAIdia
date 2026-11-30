@@ -62,7 +62,7 @@ def esc(cliente, colegio_id, headers_utp):
 
     alumno = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": cursos["8A"]["codigo_invitacion"], "rut": "11222333-9", "nombre": "Alum", "pin": "482915"},
+        json={"codigo_invitacion": cursos["8A"]["codigo_invitacion"], "rut": "23112233-8", "nombre": "Alum", "pin": "482915"},
     ).json()["access_token"]
     return {
         "bloques": {"mat": b_mat, "len": b_len, "his": b_his},

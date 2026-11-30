@@ -31,7 +31,9 @@ from infraestructura.modelos_orm import FotoPizarra, Grabacion
 from servicios.servicio_grabacion import ErrorGrabacion
 
 CARPETA_FOTOS = Path(os.environ.get("FOTOS_TEMP_DIR", "fotos_temp"))
-MODELO_VISION = os.environ.get("MODELO_VISION", "qwen2.5vl:3b")
+# Qwen3-VL 4B (Apache 2.0). La etiqueta debe ser `-instruct`: `qwen3-vl:4b` a secas es la variante que razona y gasta el tope de tokens pensando,
+# con lo que devuelve la respuesta vacía aunque se pida `think: false` (medido 2026-11-28). Antes: `qwen2.5vl:3b`, de licencia solo de investigación.
+MODELO_VISION = os.environ.get("MODELO_VISION", "qwen3-vl:4b-instruct")
 MAX_FOTOS = 30
 MAX_BYTES = 15 * 1024 * 1024
 # 1024 y no más: es con lo que se midió (QA.md). Con 1280 px el modelo entró en un bucle de repetición con una pizarra de cálculo
@@ -39,7 +41,7 @@ MAX_BYTES = 15 * 1024 * 1024
 LADO_MAXIMO = 1024
 LADO_REINTENTO = 768  # si aun así falla, una segunda lectura con la foto más chica (otra cantidad de piezas de imagen)
 MAX_CARACTERES_AL_MATERIAL = 4000
-MEMORIA_MINIMA_GB = 4.5  # el modelo de visión usa 3,4 GB (medido) más lo que ya tiene el proceso
+MEMORIA_MINIMA_GB = 6.0  # el modelo de visión llega a 5,35 GB (pico medido de Ollama, 2026-11-28) más lo que ya tiene el proceso
 ESPERA_MEMORIA_S = 300
 ESTADOS_QUE_ACEPTAN_FOTOS = (E.ESPERANDO, E.GRABANDO, E.PAUSADA, E.TERMINANDO)
 Image.MAX_IMAGE_PIXELS = 60_000_000  # las fotos de celular llegan a ~50 MP; algo mayor (una bomba de descompresión) se rechaza
@@ -62,7 +64,7 @@ MEMORIA_RECOMENDADA_GB = 16.0  # con menos, lo normal es que las fotos se salten
 
 def activadas(colegio) -> bool:
     """Las fotos de la pizarra son opcionales y las activa el UTP del colegio en «Ajustes» (por defecto, apagadas): piden un modelo
-    aparte (3,2 GB de disco) y unos 4,5 GB de memoria libre al procesar. No es un archivo de configuración: la app se reparte
+    aparte (3,3 GB de disco) y unos 6 GB de memoria libre al procesar. No es un archivo de configuración: la app se reparte
     portable y el colegio no edita archivos ni corre comandos."""
     return bool(colegio is not None and colegio.fotos_pizarra)
 

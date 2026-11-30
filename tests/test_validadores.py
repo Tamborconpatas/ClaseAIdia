@@ -30,3 +30,12 @@ def test_rut_formato_invalido():
 def test_rut_vacio():
     assert validar_rut("") is False
     assert validar_rut(None) is False
+
+
+def test_el_piso_del_rut_de_alumno_es_22_4_millones():
+    from nucleo.validadores import rut_de_alumno_plausible
+
+    assert rut_de_alumno_plausible("23112233-8") is True
+    assert rut_de_alumno_plausible("21000001-1") is False  # un RUT de 21 millones es de alguien que ya cumplió 18 hace años
+    assert rut_de_alumno_plausible("11222333-9") is False
+    assert rut_de_alumno_plausible("23112233-0") is False  # dígito verificador malo

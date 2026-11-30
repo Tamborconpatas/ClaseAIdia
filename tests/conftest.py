@@ -104,7 +104,7 @@ def sesion_db():
 
 @pytest.fixture()
 def rut_valido():
-    return "11222333-9"
+    return "23112233-8"
 
 
 @pytest.fixture()

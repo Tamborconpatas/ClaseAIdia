@@ -47,9 +47,9 @@ def g(cliente, colegio_id, headers_utp):
         "c8b": c8b["id"],
         "ana": _login(cliente, "5126663-3"),
         "beto": _login(cliente, "6000000-K"),
-        "zoe": alumno(c8a, "11222333-9", "Zoe"),
-        "bruno": alumno(c8a, "21000001-1", "Bruno"),
-        "carla": alumno(c8b, "21000002-K", "Carla"),
+        "zoe": alumno(c8a, "23112233-8", "Zoe"),
+        "bruno": alumno(c8a, "23000001-8", "Bruno"),
+        "carla": alumno(c8b, "23000002-6", "Carla"),
     }
 
 
@@ -64,7 +64,7 @@ def test_alumnos_del_curso_ordenados_por_nombre(cliente, g):
     for quien in ("utp", "ana"):
         r = cliente.get(f"/cursos/{g['c8a']}/alumnos", headers=g[quien])
         assert r.status_code == 200
-        assert [(a["nombre"], a["rut"]) for a in r.json()] == [("Bruno", "21000001-1"), ("Zoe", "11222333-9")]
+        assert [(a["nombre"], a["rut"]) for a in r.json()] == [("Bruno", "23000001-8"), ("Zoe", "23112233-8")]
     # Solo lo necesario: nada de hashes ni de datos de acceso.
     assert set(cliente.get(f"/cursos/{g['c8a']}/alumnos", headers=g["utp"]).json()[0]) == {"id", "nombre", "rut", "revisar_nombre"}
 
@@ -81,7 +81,7 @@ def test_quien_ve_los_alumnos_de_un_curso(cliente, g, otro_colegio):
 
 
 def test_el_profesor_resetea_el_pin_solo_de_sus_alumnos(cliente, g):
-    zoe, carla = _id_de(cliente, g["utp"], "11222333-9"), _id_de(cliente, g["utp"], "21000002-K")
+    zoe, carla = _id_de(cliente, g["utp"], "23112233-8"), _id_de(cliente, g["utp"], "23000002-6")
     assert cliente.post(f"/usuarios/{zoe}/reset-pin", headers=g["ana"]).status_code == 200
     assert cliente.post(f"/usuarios/{carla}/reset-pin", headers=g["ana"]).status_code == 404  # alumna de 8B
     # El UTP puede con cualquiera.
@@ -104,7 +104,7 @@ def test_solo_se_borra_un_curso_vacio(cliente, g, colegio_id):
     # Con un alumno inscrito pero sin bloques tampoco.
     cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": nuevo["codigo_invitacion"], "rut": "21000004-6", "nombre": "Nuevo", "pin": "482915"},
+        json={"codigo_invitacion": nuevo["codigo_invitacion"], "rut": "23000004-2", "nombre": "Nuevo", "pin": "482915"},
     )
     assert cliente.delete(f"/cursos/{nuevo['id']}", headers=g["utp"]).status_code == 409
     vacio = cliente.post("/cursos", json={"nombre": "9B", "colegio_id": colegio_id}, headers=g["utp"]).json()
@@ -124,7 +124,7 @@ def test_quien_puede_renombrar_o_borrar_cursos(cliente, g, otro_colegio):
 
 
 def test_solo_el_utp_gestiona_alumnos(cliente, g):
-    zoe = _id_de(cliente, g["utp"], "11222333-9")
+    zoe = _id_de(cliente, g["utp"], "23112233-8")
     c = g["c8a"]
     assert cliente.put(f"/usuarios/{zoe}", json={"nombre": "Otro"}, headers=g["zoe"]).status_code == 403  # ni el propio alumno
     for quien in ("ana", "zoe"):
@@ -133,7 +133,7 @@ def test_solo_el_utp_gestiona_alumnos(cliente, g):
 
 
 def test_utp_corrige_el_nombre_de_un_alumno(cliente, g):
-    zoe = _id_de(cliente, g["utp"], "11222333-9")
+    zoe = _id_de(cliente, g["utp"], "23112233-8")
     r = cliente.put(f"/usuarios/{zoe}", json={"nombre": "Zoé Rojas"}, headers=g["utp"])
     assert r.status_code == 200 and r.json()["nombre"] == "Zoé Rojas"
     assert cliente.put(f"/usuarios/{zoe}", json={"nombre": " "}, headers=g["utp"]).status_code == 422
@@ -141,7 +141,7 @@ def test_utp_corrige_el_nombre_de_un_alumno(cliente, g):
 
 
 def test_utp_mueve_y_quita_alumnos(cliente, g):
-    zoe = _id_de(cliente, g["utp"], "11222333-9")
+    zoe = _id_de(cliente, g["utp"], "23112233-8")
     nombres = lambda c: [a["nombre"] for a in cliente.get(f"/cursos/{c}/alumnos", headers=g["utp"]).json()]  # noqa: E731
     assert cliente.post(f"/cursos/{g['c8a']}/alumnos/{zoe}/mover", json={"curso_destino_id": g["c8b"]}, headers=g["utp"]).status_code == 204
     assert nombres(g["c8a"]) == ["Bruno"] and nombres(g["c8b"]) == ["Carla", "Zoe"]
@@ -159,26 +159,26 @@ def test_utp_mueve_y_quita_alumnos(cliente, g):
 def test_un_rut_no_puede_estar_en_dos_cursos(cliente, g):
     codigo_8a = cliente.get(f"/cursos/{g['c8a']}/codigo", headers=g["utp"]).json()["codigo_invitacion"]
     # Carla (8B) intenta unirse a 8A con el código: no. Si repite en su propio curso, simplemente entra.
-    r = cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo_8a, "rut": "21000002-K", "nombre": "Carla", "pin": "482915"})
+    r = cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo_8a, "rut": "23000002-6", "nombre": "Carla", "pin": "482915"})
     assert r.status_code == 409 and "8B" in r.json()["detail"]
     assert cliente.get(f"/cursos/{g['c8a']}/alumnos", headers=g["utp"]).json().__len__() == 2
     codigo_8b = cliente.get(f"/cursos/{g['c8b']}/codigo", headers=g["utp"]).json()["codigo_invitacion"]
-    r = cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo_8b, "rut": "21000002-K", "nombre": "Carla", "pin": "482915"})
+    r = cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo_8b, "rut": "23000002-6", "nombre": "Carla", "pin": "482915"})
     assert r.status_code == 200
 
 
 def test_utp_elimina_un_alumno_pero_no_al_personal(cliente, g):
-    zoe = _id_de(cliente, g["utp"], "11222333-9")
+    zoe = _id_de(cliente, g["utp"], "23112233-8")
     ana = _id_de(cliente, g["utp"], "5126663-3")
     assert cliente.delete(f"/usuarios/{zoe}", headers=g["ana"]).status_code == 403
     assert cliente.delete(f"/usuarios/{ana}", headers=g["utp"]).status_code == 409
     assert cliente.delete(f"/usuarios/{zoe}", headers=g["utp"]).status_code == 204
     assert [a["nombre"] for a in cliente.get(f"/cursos/{g['c8a']}/alumnos", headers=g["utp"]).json()] == ["Bruno"]
-    assert cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": "482915"}).status_code == 401
+    assert cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": "482915"}).status_code == 401
     assert cliente.delete(f"/usuarios/{zoe}", headers=g["utp"]).status_code == 404
     # Con el RUT libre, el alumno (o el UTP) puede volver a inscribirlo, esta vez en otro curso.
     codigo_8b = cliente.get(f"/cursos/{g['c8b']}/codigo", headers=g["utp"]).json()["codigo_invitacion"]
-    assert cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo_8b, "rut": "11222333-9", "nombre": "Zoe", "pin": "482915"}).status_code == 200
+    assert cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo_8b, "rut": "23112233-8", "nombre": "Zoe", "pin": "482915"}).status_code == 200
 
 
 def test_rut_falso_y_nombre_inapropiado_se_rechazan_al_unirse(cliente, g):
@@ -192,13 +192,13 @@ def test_rut_falso_y_nombre_inapropiado_se_rechazan_al_unirse(cliente, g):
         assert unirse(falso, "Juan Soto").status_code == 422
     # Nombres: groserías (con trucos), símbolos y números.
     for malo in ("Juan Weon", "Pedro H.u.e.v.o.n", "Luis Cu1iao", "Ana Puuuta", "Admin Colegio", "Tito 123", "Juan 😀"):
-        assert unirse("21000003-8", malo).status_code == 422, malo
+        assert unirse("23000003-4", malo).status_code == 422, malo
     # Los nombres reales, con tilde, ñ y apostrofe/guion, pasan.
-    assert unirse("21000003-8", "María José O'Higgins-Núñez").status_code == 200
+    assert unirse("23000003-4", "María José O'Higgins-Núñez").status_code == 200
 
 
 def test_el_alumno_tiene_una_sola_sesion_a_la_vez(cliente, g):
-    pin = {"rut": "11222333-9", "pin": "482915"}
+    pin = {"rut": "23112233-8", "pin": "482915"}
     viejo = cliente.post("/auth/login/alumno", json=pin).json()["access_token"]
     assert cliente.get("/auth/me", headers={"Authorization": f"Bearer {viejo}"}).status_code == 200
     nuevo = cliente.post("/auth/login/alumno", json=pin).json()["access_token"]
@@ -223,12 +223,12 @@ def test_el_utp_fija_el_maximo_de_alumnos_de_cada_curso(cliente, g):
     def unirse(rut, nombre):
         return cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo, "rut": rut, "nombre": nombre, "pin": "482915"})
 
-    assert unirse("21000003-8", "Tercero").status_code == 200
-    lleno = unirse("21000004-6", "Cuarto")
+    assert unirse("23000003-4", "Tercero").status_code == 200
+    lleno = unirse("23000004-2", "Cuarto")
     assert lleno.status_code == 409 and "lleno (3 alumnos)" in lleno.json()["detail"]
     # Quien ya está dentro sigue entrando; el UTP tampoco puede mover a un curso lleno, pero sí si sube el máximo.
-    assert unirse("21000003-8", "Tercero").status_code == 200
-    carla = _id_de(cliente, g["utp"], "21000002-K")
+    assert unirse("23000003-4", "Tercero").status_code == 200
+    carla = _id_de(cliente, g["utp"], "23000002-6")
     mover = {"curso_destino_id": c}
     assert cliente.post(f"/cursos/{g['c8b']}/alumnos/{carla}/mover", json=mover, headers=g["utp"]).status_code == 409
     cliente.put(f"/cursos/{c}/cupo", json={"cupo": 4}, headers=g["utp"])
@@ -247,10 +247,10 @@ def test_nombre_que_suena_a_broma_pide_confirmacion_y_queda_marcado(cliente, g):
         assert not suena_a_broma(normal), normal
 
     codigo = cliente.get(f"/cursos/{g['c8a']}/codigo", headers=g["utp"]).json()["codigo_invitacion"]
-    datos = {"codigo_invitacion": codigo, "rut": "21000003-8", "nombre": "Armando Casas", "pin": "482915"}
+    datos = {"codigo_invitacion": codigo, "rut": "23000003-4", "nombre": "Armando Casas", "pin": "482915"}
     # Sin confirmar: no se crea nada y se pide confirmar. Normal: entra directo y sin marca.
     assert cliente.post("/cursos/unirse", json=datos).status_code == 428
-    assert cliente.post("/auth/login/alumno", json={"rut": "21000003-8", "pin": "482915"}).status_code == 401
+    assert cliente.post("/auth/login/alumno", json={"rut": "23000003-4", "pin": "482915"}).status_code == 401
     assert cliente.post("/cursos/unirse", json={**datos, "confirmar_nombre": True}).status_code == 200
 
     marcados = {a["nombre"]: a["revisar_nombre"] for a in cliente.get(f"/cursos/{g['c8a']}/alumnos", headers=g["ana"]).json()}
@@ -264,18 +264,18 @@ def test_nombre_que_suena_a_broma_pide_confirmacion_y_queda_marcado(cliente, g):
 
 def test_el_profesor_corrige_o_da_por_bueno_un_nombre_marcado(cliente, g):
     codigo = cliente.get(f"/cursos/{g['c8a']}/codigo", headers=g["utp"]).json()["codigo_invitacion"]
-    cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo, "rut": "21000003-8", "nombre": "Alan Brito", "pin": "482915", "confirmar_nombre": True})
-    cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo, "rut": "21000004-6", "nombre": "Rosa Melo", "pin": "482915", "confirmar_nombre": True})
+    cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo, "rut": "23000003-4", "nombre": "Alan Brito", "pin": "482915", "confirmar_nombre": True})
+    cliente.post("/cursos/unirse", json={"codigo_invitacion": codigo, "rut": "23000004-2", "nombre": "Rosa Melo", "pin": "482915", "confirmar_nombre": True})
     por_rut = {a["rut"]: a for a in cliente.get(f"/cursos/{g['c8a']}/alumnos", headers=g["ana"]).json()}
-    alan, rosa = por_rut["21000003-8"]["id"], por_rut["21000004-6"]["id"]
-    assert por_rut["21000003-8"]["revisar_nombre"] and por_rut["21000004-6"]["revisar_nombre"]
+    alan, rosa = por_rut["23000003-4"]["id"], por_rut["23000004-2"]["id"]
+    assert por_rut["23000003-4"]["revisar_nombre"] and por_rut["23000004-2"]["revisar_nombre"]
 
     # Ana dicta en 8A: corrige a Alan (queda sin marca) y da por buena a Rosa.
     assert cliente.put(f"/usuarios/{alan}", json={"nombre": "Alan Britos"}, headers=g["ana"]).status_code == 200
     assert cliente.post(f"/usuarios/{rosa}/nombre-revisado", headers=g["ana"]).status_code == 200
     despues = {a["rut"]: a for a in cliente.get(f"/cursos/{g['c8a']}/alumnos", headers=g["ana"]).json()}
-    assert despues["21000003-8"]["nombre"] == "Alan Britos"
-    assert not despues["21000003-8"]["revisar_nombre"] and not despues["21000004-6"]["revisar_nombre"]
+    assert despues["23000003-4"]["nombre"] == "Alan Britos"
+    assert not despues["23000003-4"]["revisar_nombre"] and not despues["23000004-2"]["revisar_nombre"]
     # Beto no dicta en 8A, el alumno no puede, y al personal no se le cambia el nombre por acá.
     assert cliente.put(f"/usuarios/{alan}", json={"nombre": "X Y"}, headers=g["beto"]).status_code == 404
     assert cliente.post(f"/usuarios/{rosa}/nombre-revisado", headers=g["beto"]).status_code == 404
