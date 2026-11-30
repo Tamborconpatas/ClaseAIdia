@@ -9,19 +9,22 @@
     python -m scripts.construir_exe                            # compila la interfaz si falta, empaqueta y copia ffmpeg
     python -m scripts.construir_exe --ffmpeg C:\\ruta\\ffmpeg.exe  # si ffmpeg no está en el PATH
     python -m scripts.construir_exe --interfaz                 # recompila la interfaz aunque ya exista
-    python -m scripts.construir_exe --zip 0.1.0                # además deja el .zip para subirlo a un release de GitHub
+    python -m scripts.construir_exe --zip                      # además deja el .zip (con la versión de nucleo/version.py) para el release de GitHub
 
-Hace falta: PyInstaller (`pip install -r requirements-build.txt`), Node (solo para compilar la interfaz) y un `ffmpeg.exe`
-(se copia junto al programa para que el colegio no tenga que instalarlo). Se arma en una máquina de desarrollo; el colegio
+Hace falta: PyInstaller (`pip install -r requirements-build.txt`), Node (solo para compilar la interfaz), un `ffmpeg.exe` y
+internet (para bajar el modelo de Whisper). Los dos se copian junto al programa para que el colegio no tenga que instalar ni
+bajar nada de eso. Se arma en una máquina de desarrollo; el colegio
 solo recibe la carpeta.
 """
 import argparse
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 from nucleo.consola import salida_segura
+from nucleo.version import VERSION
 
 salida_segura()
 
@@ -69,6 +72,24 @@ def copiar_scripts_de_windows() -> None:
     print(f"Scripts de Windows copiados a {destino}")
 
 
+def copiar_modelo_whisper(nombre: str, omitir: bool) -> None:
+    """El modelo de Whisper viaja con el programa (`modelos/whisper-<nombre>`): transcribir no depende de internet ni de la caché de
+    ningún usuario. Se baja aquí, en la máquina de desarrollo (Systran/faster-whisper-<nombre>, licencia MIT: ver `licencias/`)."""
+    if omitir:
+        print("AVISO: el programa queda SIN el modelo de Whisper: lo baja de internet la primera vez que se transcribe una clase.")
+        return
+    from huggingface_hub import snapshot_download
+
+    destino = SALIDA / "modelos" / f"whisper-{nombre}"
+    print(f"Bajando el modelo de Whisper «{nombre}» (una vez; queda en la caché de esta máquina)...")
+    snapshot_download(f"Systran/faster-whisper-{nombre}", local_dir=destino)
+    shutil.rmtree(destino / ".cache", ignore_errors=True)  # lo que deja huggingface_hub para reanudar descargas
+    if not (destino / "model.bin").is_file():
+        sys.exit(f"El modelo de Whisper no quedó completo en {destino}.")
+    mb = sum(f.stat().st_size for f in destino.rglob("*") if f.is_file()) // 2**20
+    print(f"Modelo de Whisper copiado: {destino} ({mb} MB)")
+
+
 def copiar_documentos() -> None:
     """Lo que acompaña al programa: instrucciones para el colegio y las licencias (ffmpeg es LGPL: su texto tiene que ir en la copia)."""
     shutil.copy2(RAIZ / "docs" / "LEEME_portable.txt", SALIDA / "LEEME.txt")
@@ -86,10 +107,12 @@ def comprimir(version: str) -> Path:
 
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--zip", metavar="VERSION", help="además, dejar dist\\ClaseAIdia-<VERSION>-windows-x64.zip para subirlo a un release")
+    p.add_argument("--zip", action="store_true", help=f"además, dejar dist\\ClaseAIdia-{VERSION}-windows-x64.zip para subirlo a un release (la versión es la de nucleo/version.py)")
     p.add_argument("--ffmpeg", help="ruta de ffmpeg.exe (si no está en el PATH)")
     p.add_argument("--sin-ffmpeg", action="store_true", help="seguir aunque no haya ffmpeg")
     p.add_argument("--interfaz", action="store_true", help="recompilar la interfaz aunque ya exista")
+    p.add_argument("--modelo-whisper", default=os.environ.get("MODELO_WHISPER", "small"), help="modelo de Whisper que viaja con el programa (por defecto el mismo que usa la aplicación: small)")
+    p.add_argument("--sin-modelo-whisper", action="store_true", help="no incluirlo (se baja de internet la primera vez que se transcribe)")
     args = p.parse_args(argv)
     compilar_interfaz(args.interfaz)
     empaquetar()
@@ -97,11 +120,12 @@ def main(argv: list[str]) -> int:
         sys.exit("PyInstaller terminó pero no dejó ClaseAIdia.exe: mira los mensajes de arriba.")
     copiar_ffmpeg(args.ffmpeg, args.sin_ffmpeg)
     copiar_scripts_de_windows()
+    copiar_modelo_whisper(args.modelo_whisper, args.sin_modelo_whisper)
     copiar_documentos()
     mb = sum(f.stat().st_size for f in SALIDA.rglob("*") if f.is_file()) // 2**20
     print(f"\nListo: {SALIDA} ({mb} MB). Para probarlo: {SALIDA / 'ClaseAIdia.exe'}")
     if args.zip:
-        archivo = comprimir(args.zip)
+        archivo = comprimir(VERSION)
         print(f"Para el release: {archivo} ({archivo.stat().st_size // 2**20} MB; GitHub admite hasta 2 GB por archivo)")
     return 0
 
