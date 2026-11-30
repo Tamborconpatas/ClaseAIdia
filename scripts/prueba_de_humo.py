@@ -192,6 +192,9 @@ def preparar_clase(s: Servidor):
     return token_utp, token_profesora, bloque["id"]
 
 
+TROZO_BYTES = 7 * 1024 * 1024  # el servidor admite hasta 8 MB por trozo
+
+
 def grabar(s: Servidor, token: str, bloque_id: int, audio: Path) -> int:
     """Lo que hace el equipo grabador de la sala: iniciar, subir el audio, terminar y finalizar."""
     equipo = "equipo-prueba-de-humo"
@@ -199,7 +202,9 @@ def grabar(s: Servidor, token: str, bloque_id: int, audio: Path) -> int:
     gid = sesion["id"]
     exigir(s.llamar("POST", f"/grabaciones/{gid}/grabador", {"dispositivo": equipo, "forzar": True}, token=token), 200, "Registrar el equipo grabador")
     exigir(s.llamar("POST", f"/grabaciones/{gid}/comando", {"accion": "iniciar"}, token=token), 200, "Iniciar la grabación")
-    exigir(s.llamar("PUT", f"/grabaciones/{gid}/trozos/0", datos=audio.read_bytes(), tipo=tipo_de_audio(audio), token=token, params={"dispositivo": equipo}), 200, "Subir el audio")
+    datos = audio.read_bytes()
+    for i in range(0, len(datos), TROZO_BYTES):  # un audio largo (una clase real) no cabe en un solo trozo
+        exigir(s.llamar("PUT", f"/grabaciones/{gid}/trozos/{i // TROZO_BYTES}", datos=datos[i:i + TROZO_BYTES], tipo=tipo_de_audio(audio), token=token, params={"dispositivo": equipo}), 200, "Subir el audio")
     exigir(s.llamar("POST", f"/grabaciones/{gid}/comando", {"accion": "terminar"}, token=token), 200, "Terminar la grabación")
     exigir(s.llamar("POST", f"/grabaciones/{gid}/finalizar", {"dispositivo": equipo}, token=token), 200, "Finalizar la grabación")
     return gid
