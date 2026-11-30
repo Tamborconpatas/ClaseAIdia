@@ -1,8 +1,18 @@
 ClaseAIdia - programa portable para Windows
 ============================================
 
-No necesita instalador, ni Python, ni permisos de administrador.
+Autor: Tamborconpatas. No necesita instalador, ni Python, ni permisos de administrador.
+Ya trae adentro todo lo que necesita (la interfaz, ffmpeg y el modelo de Whisper): no hay que instalar ni bajar nada de eso.
 
+LO UNICO QUE HAY QUE INSTALAR: Ollama
+-------------------------------------
+Ollama (https://ollama.com) es el programa que escribe los resumenes. Es el unico programa externo. Se instala para el usuario
+actual (no pide administrador) y ClaseAIdia lo abre solo si esta cerrado. El modelo de IA que usa se descarga despues, con un
+boton, desde "Ajustes" dentro de la aplicacion (hace falta internet solo para esa descarga).
+Sin Ollama la grabacion y la transcripcion funcionan igual; los resumenes quedan esperando y se hacen solos cuando Ollama responda.
+
+Como usarlo
+-----------
 1. Descomprime esta carpeta donde quieras (por ejemplo C:\ClaseAIdia). Evita carpetas que se sincronizan o se vacian solas.
 
 2. Probar (una ventana): doble clic en ClaseAIdia.exe. La primera vez crea su clave de sesion (.env) y la base de datos
@@ -16,12 +26,19 @@ No necesita instalador, ni Python, ni permisos de administrador.
 4. Cosas que Windows puede preguntar la primera vez:
    - SmartScreen: el programa no esta firmado. "Mas informacion" -> "Ejecutar de todos modos".
    - Firewall: permite el acceso a redes privadas; si no, los otros equipos del colegio no podran entrar.
+     (Si la cuenta no es de administrador, puede que alguien con permisos tenga que aceptarlo.)
 
-5. Hace falta aparte:
-   - Ollama (https://ollama.com) para escribir los resumenes; el modelo se descarga desde "Ajustes" dentro de la aplicacion.
-   - Internet la primera vez que se transcribe una clase: Whisper baja su modelo (unos 460 MB).
+Para quien administra el servidor (doble clic, sin escribir comandos)
+---------------------------------------------------------------------
+- scripts\windows\generar_certificado.bat: crea el certificado https propio. Hace falta para grabar con el celular por la red del
+  colegio (por http el navegador del celular no da el microfono). Despues se reinicia el servidor: usa https en el puerto 8443.
+- scripts\windows\restaurar_respaldo.bat: restaura la base desde el ultimo respaldo (con el servidor apagado: quitar_servidor.bat).
+- scripts\windows\probar_instalacion.bat: procesa una clase de mentira para comprobar que todo funciona.
+- Si se olvida la contrasena del UTP (ultimo recurso), desde una consola en esta carpeta:  ClaseAIdia.exe restablecer-utp <RUT>
 
-Actualizar: cierra el servidor y reemplaza esta carpeta por la nueva CONSERVANDO los archivos .env, escuela.db y las carpetas
+Actualizar
+----------
+Cierra el servidor y reemplaza esta carpeta por la nueva CONSERVANDO los archivos .env, escuela.db y las carpetas
 logs\, respaldos\ y certs\. La base se actualiza sola al arrancar.
 
 Mas informacion: README del proyecto (seccion "Programa portable") y licencias\LEEME.txt (licencias de lo que se reparte).

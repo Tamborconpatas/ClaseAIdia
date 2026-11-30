@@ -115,6 +115,6 @@ Inicia el servidor y la interfaz juntos con un doble clic en `iniciar.bat` (o `i
 
 El despliegue para colegios es una **carpeta portable sin instalador y sin permisos de administrador**, empaquetada con PyInstaller (`ClaseAIdia.spec`, `lanzador.py`). Cómo armarla y usarla: [`README.md`](../README.md#programa-portable-sin-python).
 
-- **Modo Carpeta Portable (`--onedir`), no `--onefile`**: PyTorch y las librerías nativas ocupan más de 1 GB. Un solo ejecutable tardaría en cada arranque descomprimiéndolos a `%TEMP%`; la carpeta arranca al instante. Con PyTorch para CPU la carpeta pesa unos 1,0 GB.
+- **Modo Carpeta Portable (`--onedir`), no `--onefile`**: PyTorch y las librerías nativas ocupan más de 1 GB. Un solo ejecutable tardaría en cada arranque descomprimiéndolos a `%TEMP%`; la carpeta arranca al instante. Con PyTorch para CPU, ffmpeg y el modelo de Whisper la carpeta pesa unos 1,5 GB (el zip, unos 800 MB).
 - `python -m scripts.construir_exe --ffmpeg <ruta>` copia `ffmpeg.exe` junto al programa (el lanzador lo pone en el PATH del proceso), para no depender de que el equipo lo tenga. Usa una compilación **LGPL** de ffmpeg: una GPL traería obligaciones de redistribución.
 - El `.exe` se construyó y probó el 2026-11-30 en Windows 11 (ver `QA.md`); **falta probarlo en un equipo limpio de verdad** (sin Python, con el cortafuegos y el antivirus del colegio).

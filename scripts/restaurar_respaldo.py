@@ -7,6 +7,7 @@
 """Restaura la base de datos desde un respaldo (para quien administra el servidor; el colegio no corre comandos).
 
     python -m scripts.restaurar_respaldo                      # muestra lo que haría con el último respaldo
+    (con el programa portable: ClaseAIdia.exe restaurar-respaldo ...)
     python -m scripts.restaurar_respaldo --si                 # lo hace
     python -m scripts.restaurar_respaldo respaldos/escuela-2026-10-01.db --si
 
@@ -25,8 +26,9 @@ from nucleo.consola import salida_segura
 salida_segura()
 
 from nucleo.configuracion import cargar_env  # noqa: E402
+from nucleo.empaquetado import carpeta_de_recursos  # noqa: E402
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = carpeta_de_recursos()  # con el código fuente, la raíz del proyecto; en el .exe, donde van sus recursos (alembic)
 DIRECCIONES = ("http://127.0.0.1:8000/salud", "https://127.0.0.1:8443/salud")
 
 
@@ -64,7 +66,8 @@ def _migrar(destino: Path) -> bool:
     finally:
         con.close()
     os.environ["DATABASE_URL"] = f"sqlite:///{destino.resolve().as_posix()}"  # alembic/env.py lo lee de aquí
-    configuracion = Config(str(RAIZ / "alembic.ini"))
+    ini = RAIZ / "alembic.ini"  # el programa portable no lo lleva: Alembic se arma solo con la carpeta de migraciones
+    configuracion = Config(str(ini)) if ini.is_file() else Config()
     configuracion.set_main_option("script_location", str(RAIZ / "alembic"))
     command.upgrade(configuracion, "head")
     return True

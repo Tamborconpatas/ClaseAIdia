@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from infraestructura.seguridad import ahora_utc as reloj_de_revision
 from nucleo import modelos_ia
 from nucleo.disco import espacio_en_disco
-from nucleo.empaquetado import carpeta_de_datos, comando_del_trabajador
+from nucleo.empaquetado import carpeta_de_datos, comando_del_trabajador, modelo_whisper
 from nucleo.memoria import esperar_memoria
 from servicios import servicio_ajustes, servicio_conexiones, servicio_conservacion
 from servicios.trabajador import CODIGO_SIN_MEMORIA
@@ -587,7 +587,7 @@ def transcribir(ruta: str) -> tuple[str, str]:
     if _servicio is None:
         _servicio = TranscriptionService()
     if _servicio.engine.current_model is None:
-        _servicio.load_model(MODELO_WHISPER)
+        _servicio.load_model(modelo_whisper(MODELO_WHISPER))
     _servicio.set_enhancement_config(config_de_limpieza())
     final = None
     for final in _servicio.transcribe_file(ruta):

@@ -6,5 +6,8 @@ ffmpeg.exe (Windows)
   Texto de la licencia: ffmpeg-LICENSE.txt. El codigo fuente de FFmpeg esta en https://ffmpeg.org/download.html
   y el de esta compilacion en el repositorio de FFmpeg-Builds.
 
+Modelo de Whisper (modelos/whisper-small)
+  Pesos de OpenAI Whisper, licencia MIT, convertidos por Systran. Texto: whisper-MIT.txt.
+
 El resto de las librerias de Python que trae la carpeta (_internal) conserva cada una su propia licencia dentro de su
 carpeta. ClaseAIdia se rige por la Licencia Apache v2.0 con la Commons Clause v1.0 (archivos LICENSE y NOTICE).

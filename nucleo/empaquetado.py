@@ -38,3 +38,10 @@ def carpeta_web() -> Path | None:
 def comando_del_trabajador() -> list[str]:
     """Cómo se lanza el proceso que procesa una clase. El `.exe` es el mismo programa del servidor y se lo pide con `trabajador`."""
     return [sys.executable, "trabajador"] if EMPAQUETADO else [sys.executable, "-m", "servicios.trabajador"]
+
+
+def modelo_whisper(nombre: str) -> str:
+    """Lo que se le pasa a faster-whisper: la carpeta `modelos/whisper-<nombre>` junto al programa si viaja con él (así transcribir no
+    depende de internet ni de la caché de un usuario), o el nombre del modelo, que faster-whisper baja la primera vez."""
+    local = carpeta_de_datos() / "modelos" / f"whisper-{nombre}"
+    return str(local) if (local / "model.bin").is_file() else nombre
