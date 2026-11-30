@@ -1,0 +1,50 @@
+Codigo fuente de las partes con licencia GPL que trae ClaseAIdia
+=================================================================
+
+QUE PARTES SON
+  Dentro de _internal\av.libs\ el programa trae, sin modificar, dos bibliotecas con licencia GPL:
+
+  - libx264-165-*.dll   x264 (codificador de video H.264), version "core 165".
+                        Licencia GNU GPL version 2 o posterior. Texto: GPL-2.0.txt (y GPL-3.0.txt).
+                        Codigo fuente: https://code.videolan.org/videolan/x264
+                        Sitio: https://www.videolan.org/developers/x264.html
+
+  - libx265-*.dll       x265 (codificador de video H.265/HEVC), version 4.2+1-e444744.
+                        Licencia GNU GPL version 2 o posterior. Texto: GPL-2.0.txt (y GPL-3.0.txt).
+                        Codigo fuente: https://github.com/videolan/x265
+                        (la version exacta es el commit e444744c0397:
+                        https://github.com/videolan/x265/commit/e444744c03978c1fb4e037168967020cf2648427)
+
+  ClaseAIdia no usa estas bibliotecas para su funcion (solo lee audio y lo transcribe); llegan porque vienen dentro
+  de PyAV ("av", version 18.1.0), la biblioteca de Python que usa faster-whisper para abrir archivos de audio.
+  PyAV (licencia BSD) las toma, ya compiladas, del proyecto PyAV-Org/pyav-ffmpeg, que arma FFmpeg 8.1 y sus
+  bibliotecas para sus paquetes de PyPI. Nosotros no las modificamos ni las recompilamos: son las mismas que
+  publica PyPI en https://pypi.org/project/av/18.1.0/ (archivo av-18.1.0-cp311-abi3-win_amd64.whl).
+
+  La misma carpeta trae otras bibliotecas del mismo paquete con licencias LGPL (por ejemplo libmp3lame) o
+  permisivas; las LGPL tambien estan cubiertas por la oferta de mas abajo.
+
+COMO OBTENER EL CODIGO FUENTE
+  1. Directo desde los proyectos de arriba (son publicos y gratuitos).
+  2. Codigo de PyAV y la receta con que se armaron las bibliotecas:
+       https://github.com/PyAV-Org/PyAV
+       https://github.com/PyAV-Org/pyav-ffmpeg
+     (la receta que usa PyAV 18.1.0 es la de la version 8.1.2-1 de pyav-ffmpeg, segun el archivo
+      scripts/ffmpeg-latest.json de PyAV en su etiqueta v18.1.0).
+
+OFERTA POR ESCRITO (GPL version 2, seccion 3b)
+  Quien haya recibido ClaseAIdia (el archivo ClaseAIdia-<version>-windows-x64.zip) puede pedir, durante al menos
+  tres (3) anos desde la fecha de ese lanzamiento, una copia completa del codigo fuente de libx264 y libx265 que
+  corresponde a lo que trae el programa, en un medio digital habitual y por no mas que el costo de hacer esa
+  distribucion. El pedido se hace abriendo un "issue" en
+       https://github.com/Tamborconpatas/ClaseAIdia/issues
+  indicando "Codigo fuente GPL" y la version de ClaseAIdia que se recibio.
+
+  Esta oferta no es para usarla por fuera de la GPL: quien reciba estas bibliotecas tiene los derechos que la GPL
+  le da (usarlas, estudiarlas, modificarlas y repartirlas), con el texto de la licencia que va junto a este archivo.
+
+QUE NO CUBRE
+  ClaseAIdia en si (codigo propio) se rige por la Licencia Apache v2.0 con la Commons Clause (archivos LICENSE y
+  NOTICE en la raiz de la carpeta). Las bibliotecas GPL se cargan desde su propia carpeta (_internal\av.libs) y
+  ClaseAIdia no las enlaza ni las incluye en su codigo. Si eso basta para que la GPL no alcance al codigo de
+  ClaseAIdia es una pregunta legal que no esta revisada por un abogado.
