@@ -15,6 +15,12 @@ from nucleo.configuracion import cargar_env  # noqa: E402
 # Antes de importar la app: infraestructura/seguridad.py lee JWT_SECRET_KEY al importarse.
 cargar_env()
 
-from interfaz.api.aplicacion import crear_app
+from pathlib import Path  # noqa: E402
+import os  # noqa: E402
 
-app = crear_app(vigilar=True)
+from interfaz.api.aplicacion import crear_app  # noqa: E402
+
+# La interfaz compilada (`npm run build` en frontend/), si está: se sirve desde este mismo servidor, sin Node ni nginx. En desarrollo no existe y Vite la sirve.
+_web = Path(os.environ.get("CARPETA_WEB", Path(__file__).parent / "frontend" / "dist"))
+
+app = crear_app(vigilar=True, carpeta_web=_web if (_web / "index.html").is_file() else None)

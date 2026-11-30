@@ -81,7 +81,7 @@ En «Ajustes» el UTP ve lo que necesita para decidir y lo deja listo desde ahí
 
 - **Memoria del equipo**: dice cuánta tiene y si alcanza (se recomiendan 16 GB; con menos, lo normal es que las fotos se salten solas al procesar y la clase se procese igual, sin ellas).
 - **Programa de IA (Ollama)**: si está funcionando en el equipo (Ollama es el único programa que hay que instalar aparte, desde ollama.com).
-- **Modelo de lectura de imágenes** (3,2 GB de disco): si falta, un botón «Descargar el modelo» lo baja con una barra de avance. Hace falta internet, una sola vez.
+- **Modelo de lectura de imágenes** (Qwen3-VL 4B, Apache 2.0; 3,3 GB de disco): si falta, un botón «Descargar el modelo» lo baja con una barra de avance. Hace falta internet, una sola vez.
 - El interruptor «Permitir fotos de la pizarra». Apagado, el botón no aparece y el servidor rechaza las fotos.
 
 Con ella activada, el profesor puede sacar fotos de la pizarra con su celular durante la clase («Foto de la pizarra» en la pantalla de grabar); un modelo de visión las lee después de la clase y suma lo escrito al material (la imagen se borra apenas se lee). Necesita unos **4,5 GB de memoria libre** además de lo que ya usa el sistema: en un equipo de 16 GB sobra, en uno de 8 GB lo normal es que no alcance. Si el modelo no está instalado, las fotos quedan con un aviso y la clase se procesa igual. Lee bien letra clara, listas y esquemas; en matemática escrita a mano conserva la estructura pero **puede cambiar cifras**, por eso el profesor revisa y corrige antes de aprobar.
@@ -92,6 +92,10 @@ Con ella activada, el profesor puede sacar fotos de la pizarra con su celular du
 # Requiere Rust + Cargo instalados primero: https://rustup.rs/ (no necesita sudo)
 pip install -r requirements-deepfilter.txt
 ```
+
+## Licencias de terceros
+
+El código de ClaseAIdia es Apache 2.0 con la Commons Clause (`LICENSE`, `NOTICE`); cada biblioteca, modelo de IA y programa que usa conserva su propia licencia. Están reunidas en [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) (las tablas de bibliotecas las genera `python -m scripts.licencias_de_terceros`). Lo que más importa: **Built with Llama** (los modelos Llama 3.2 usan la Llama 3.2 Community License), el modelo opcional de lectura de fotos de la pizarra es **Qwen3-VL 4B (Apache 2.0)**: el anterior, `qwen2.5vl:3b`, tiene la Qwen Research License (solo investigación o evaluación) y se dejó de usar por eso (si quien administra el servidor lo vuelve a poner, «Ajustes» lo avisa), y al repartir un paquete hay que cuidar las bibliotecas GPL y LGPL que contiene (detalle en ese archivo).
 
 ## Rendimiento medido (solo CPU, sin GPU)
 
@@ -107,7 +111,7 @@ Medidos con el servidor y el trabajador reales procesando voz de una clase (`scr
 |---|---|---|
 | **Memoria (RAM)** | **12 GB** (8 GB solo con el modelo liviano: resúmenes más simples, sin mapa conceptual y sin fotos de la pizarra) | **16 GB** (si el mismo PC graba, abre el navegador o procesa clases seguidas) |
 | **Procesador** | 4 núcleos, sin GPU | 4 núcleos o más; una GPU NVIDIA ayuda, nunca se exige |
-| **Disco libre** | ~10 GB para los modelos (Gemma 4,6 GB + el liviano 1,3 GB + el de la pizarra 3,2 GB, si se activa) más el audio temporal | un disco aparte para los respaldos |
+| **Disco libre** | ~10 GB para los modelos (Gemma 4,6 GB + el liviano 1,3 GB + el de la pizarra 3,3 GB, si se activa) más el audio temporal | un disco aparte para los respaldos |
 | **Equipo encendido** | permanente (24/7) | con la suspensión desactivada |
 
 Lo que usa la propia aplicación: **5,8 GB como máximo** al escribir el resumen (modelo 4,7 GB + trabajador 0,9 GB + servidor 0,2 GB), y **1,8 GB** mientras transcribe; con una clase larga el modelo llega a 4,85 GB (≈ 6 GB en total). Todo lo demás es del sistema operativo: en Windows se estima en 3–4 GB en reposo (**no se midió**), de ahí los 12 GB. La app mide la memoria libre antes de cada paso: si no hay ~5 GB para el modelo por defecto, baja sola al liviano, y si no hay para la pizarra, salta las fotos y procesa la clase igual.
@@ -140,7 +144,7 @@ Seis fotos reales (tarea con letra clara, mapa conceptual en pantalla, pizarra d
 | 8 núcleos (4 rápidos + 4 lentos) | 19 s | de 8 a 49 s (mediana 42 s) | **3,1 min** | 3,4 GB |
 
 - Se suma **a la clase, después de transcribir**: una clase con 10 fotos tarda unos 6 minutos más. Más núcleos no la aceleran (leer una imagen depende de la velocidad de la memoria, no de cuántos núcleos haya).
-- Pide **3,2 GB de disco** (el modelo, que el UTP baja desde «Ajustes») y unos **4,5 GB de memoria libre** además de lo que ya usa el sistema: con 16 GB sobra; con 8 GB casi seguro que no alcanza, y las fotos se saltan solas (la clase se procesa igual, sin ellas).
+- Pide **3,3 GB de disco** (el modelo, que el UTP baja desde «Ajustes») y unos **6 GB de memoria libre** (el pico medido es 5,35 GB) además de lo que ya usa el sistema: con 16 GB sobra; con 8 GB casi seguro que no alcanza, y las fotos se saltan solas (la clase se procesa igual, sin ellas).
 - Calidad (ver `QA.md`): lee bien letra clara, listas y esquemas; en matemática escrita a mano **puede cambiar cifras**, por eso el profesor revisa y corrige antes de aprobar. Con la pizarra de cálculo más densa el modelo a veces se repite; la aplicación lo limpia y reintenta sola (en estas seis lecturas no hizo falta).
 
 **Para decidir**: si el equipo del colegio tiene 8 GB, o el profesorado no va a usar la pizarra de esa manera, déjenla apagada (es lo normal: no se descarga nada más ni se gasta tiempo). Si tiene 16 GB y quieren que lo escrito en la pizarra llegue al material, el UTP la activa en «Ajustes».
@@ -182,6 +186,12 @@ El certificado es propio: la primera vez, cada celular o PC muestra «conexión 
 - **Tamaño de lo que se recibe**: un JSON no puede pasar de 1 MB y una subida de audio o de foto, de 20 MB (`413` si se pasa, también cuando el cliente manda el cuerpo por partes sin declarar el largo). Los campos de texto tienen largo máximo (nombres 120, RUT 20, asignatura 100, sala 50...) y los ids o números fuera del rango de la base responden `422` en vez de un error del servidor.
 - **Documentación de la API** (`/docs`, `/redoc`, `/openapi.json`): apagada por defecto. `API_DOCS=1` la enciende (`iniciar.sh`/`iniciar.bat` lo hacen en desarrollo).
 - **Detrás de un proxy**: el servidor ve la dirección del proxy, no la de quien pide, y la usa para el límite de intentos y para decidir qué es «la red del colegio» (la grabación de clases). Con `CABECERA_IP_CLIENTE=<cabecera>` se le dice en cuál cabecera el proxy escribe la dirección real. El nginx de Docker ya lo hace (`X-IP-Cliente`, siempre sobrescrita). **No lo configures si el servidor se puede alcanzar sin pasar por ese proxy**: cualquiera podría inventar la cabecera.
+
+### Servidor único: la interfaz y la API en un solo puerto (producción)
+
+Para usar la aplicación en el colegio **no hace falta Node, nginx ni Docker**: si existe la interfaz compilada (`frontend/dist`, que se arma una vez con `cd frontend && npm run build` en el equipo de desarrollo y viaja con el paquete), `uvicorn api:app` la sirve junto con la API, en el mismo puerto y el mismo proceso (`interfaz/api/sitio_web.py`). El navegador llama a `/api/...` y el servidor le quita ese prefijo, igual que el proxy de desarrollo y el nginx de Docker. Como la interfaz y la API comparten origen, **no hay CORS de producción que configurar** (los únicos orígenes permitidos son los de desarrollo y nunca `*`). `CARPETA_WEB` apunta a otra carpeta compilada si hace falta. Sin `frontend/dist` (desarrollo), la API no sirve la interfaz y la sirve Vite. Con el certificado propio de la sección anterior, el mismo servidor la ofrece por https (necesario para grabar con el celular).
+
+**Detrás del túnel de Cloudflare**: `cloudflared` se conecta desde este mismo equipo y agrega `CF-Connecting-IP` y `X-Forwarded-For`. Con `CABECERA_IP_CLIENTE=cf-connecting-ip` el límite de intentos usa la dirección real de cada visitante (si no, todos parecerían venir de `127.0.0.1` y se bloquearían juntos), y una conexión que pasó por el túnel **nunca** cuenta como red del colegio: la grabación de clases sigue cerrada desde internet. **Además hay que poner `CONEXION_DIRECTA_ES_LOCAL=1`**: los PC del colegio se conectan directo al servidor (sin túnel, así sin esa cabecera) y con la opción en 1 siguen contando como red del colegio; sin ella (como en Docker, donde nginx siempre escribe la cabecera) una conexión sin cabecera se cierra y **nadie podría grabar desde el propio colegio**. Probado con las cabeceras simuladas (`tests/test_sitio_web.py`) y con un túnel real de Cloudflare (temporal, sin cuenta; ver `QA.md`). 
 
 ### Frontend (interfaz web)
 

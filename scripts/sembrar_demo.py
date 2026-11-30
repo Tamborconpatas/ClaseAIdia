@@ -268,7 +268,7 @@ def main() -> None:
             staff(15678901, "Daniela Muñoz", RolNombre.PROFESOR),
         ]
         alumnos = []
-        for num, nombre in [(21000001, "Sofía Contreras"), (21000002, "Matías Pizarro"), (21000003, "Valentina Araya")]:
+        for num, nombre in [(23000001, "Sofía Contreras"), (23000002, "Matías Pizarro"), (23000003, "Valentina Araya")]:
             a = Usuario(rut=rut(num), nombre=nombre, colegio_id=colegio.id, pin_hash=hashear_secreto(PIN_ALUMNO))
             a.roles = [UsuarioRol(rol=RolNombre.ALUMNO)]
             db.add(a)
@@ -305,7 +305,7 @@ def main() -> None:
             staff(18901234, "Tomás Bravo", RolNombre.PROFESOR),
         ]
         c3m = Curso(nombre="3°M", colegio_id=colegio.id, codigo_invitacion="DEMO3M")
-        camila = Usuario(rut=rut(21000004), nombre="Camila Soto", colegio_id=colegio.id, pin_hash=hashear_secreto(PIN_ALUMNO))
+        camila = Usuario(rut=rut(23000004), nombre="Camila Soto", colegio_id=colegio.id, pin_hash=hashear_secreto(PIN_ALUMNO))
         camila.roles = [UsuarioRol(rol=RolNombre.ALUMNO)]
         db.add_all([c3m, camila])
         db.flush()
@@ -342,7 +342,7 @@ def main() -> None:
                     generado_en=ahora - datetime.timedelta(hours=HORAS_GENERADO.get(estado, 24 * 7)),
                 )
             db.add(clase)
-        agregar_clase_real(db, colegio, staff, 21000005)
+        agregar_clase_real(db, colegio, staff, 23000005)
         db.commit()
 
         print(f"Base de demostración: {engine.url}")
