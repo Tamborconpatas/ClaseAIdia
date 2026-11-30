@@ -224,21 +224,21 @@ Para que el equipo **vuelva solo tras un corte de luz** hacen falta dos ajustes 
 
 ### Programa portable (sin Python)
 
-Para un colegio que no tiene Python ni quiere instalar nada, el programa se arma como una carpeta (`dist\ClaseAIdia\`, unos 1,0 GB: incluye PyTorch para CPU y `ffmpeg.exe`) que se copia al equipo. No hay instalador ni hace falta administrador. **Se arma en una máquina de desarrollo** (no en el colegio):
+Para un colegio que no tiene Python ni quiere instalar nada, el programa se arma como una carpeta (`dist\ClaseAIdia\`, unos 1,5 GB: PyTorch para CPU, `ffmpeg.exe` y el modelo de Whisper) que se copia al equipo. No hay instalador ni hace falta administrador, y **lo único que el colegio instala es Ollama** (se instala para el usuario, sin administrador, y la aplicación lo abre sola; su modelo se baja desde «Ajustes»). **Se arma en una máquina de desarrollo** (no en el colegio):
 
 ```powershell
 pip install -r requirements-build.txt
-python -m scripts.construir_exe --ffmpeg C:\ruta\ffmpeg.exe   # compila la interfaz (necesita Node) si falta y empaqueta con PyInstaller
-python -m scripts.construir_exe --ffmpeg C:\ruta\ffmpeg.exe --zip 0.1.0   # además deja dist\ClaseAIdia-0.1.0-windows-x64.zip
+python -m scripts.construir_exe --ffmpeg C:\ruta\ffmpeg.exe   # compila la interfaz (necesita Node), baja el modelo de Whisper y empaqueta con PyInstaller
+python -m scripts.construir_exe --ffmpeg C:\ruta\ffmpeg.exe --zip   # además deja dist\ClaseAIdia-<versión>-windows-x64.zip (la versión está en nucleo/version.py)
 ```
 
-**Instalar sin armar nada:** la carpeta ya armada se publica como *release* de GitHub (pestaña «Releases» del repositorio, archivo `ClaseAIdia-<versión>-windows-x64.zip`, unos 400 MB). Se descarga, se descomprime y se sigue el `LEEME.txt` que trae dentro. Ojo con las licencias de lo que lleva dentro antes de publicarlo (ver `docs/fases/fase-6-despliegue-acceso-remoto.md`, «Licencias al empaquetar»).
+**Instalar sin armar nada:** la carpeta ya armada se publica como *release* de GitHub (pestaña «Releases» del repositorio, archivo `ClaseAIdia-<versión>-windows-x64.zip`, unos 800 MB). Se descarga, se descomprime y se sigue el `LEEME.txt` que trae dentro. Las licencias de lo que lleva dentro están en `licencias\` y en `docs/fases/fase-6-despliegue-acceso-remoto.md` («Licencias al empaquetar»). El `.exe` lleva el nombre del autor y la versión en Propiedades → Detalles (`ClaseAIdia.spec`, `nucleo/version.py`).
 
 - `ClaseAIdia.exe` es el servidor **con la interfaz incluida** (la entrega él mismo, sin nginx ni Vite). Al abrirlo por primera vez crea solo la clave de sesión (`.env`) y la base (`escuela.db`) **junto al programa** y las deja al día en cada arranque, así que actualizar es reemplazar la carpeta menos esos archivos (y `logs\`, `respaldos\`, `certs\`). Escucha en el puerto 8000 (8443 si hay `certs\`, igual que con el código fuente). El primer arranque de un colegio muestra «Configura tu colegio».
 - Para que quede 24/7, dentro de la carpeta está `scripts\windows\instalar_servidor.bat` (igual que antes: el supervisor usa `ClaseAIdia.exe` si está junto a `scripts\`).
 - El mismo programa lanza al trabajador que procesa cada clase (`ClaseAIdia.exe trabajador clase <id>`), así que no depende de ningún Python del equipo.
-- Probar lo armado: `python -m scripts.prueba_de_humo --exe dist\ClaseAIdia\ClaseAIdia.exe`.
-- **Hace falta internet la primera vez que se transcribe**: Whisper baja su modelo (~460 MB) a la caché del usuario. Ollama y su modelo de resúmenes se instalan aparte (el modelo, desde «Ajustes»).
+- **Sin Python tampoco para administrar**: `restaurar_respaldo.bat`, `generar_certificado.bat` y `probar_instalacion.bat` (en `scripts\windows\`) usan el propio `.exe`, que además acepta `restaurar-respaldo`, `certificado`, `restablecer-utp <RUT>` y `prueba-de-humo` como comandos (ver `lanzador.py`).
+- El modelo de Whisper viaja en `modelos\whisper-small` (si no está, se baja de internet la primera vez que se transcribe): **transcribir no necesita internet**. Internet solo hace falta para bajar el modelo de resúmenes de Ollama desde «Ajustes».
 - El `.exe` no está firmado: Windows SmartScreen puede mostrar una advertencia la primera vez, y el cortafuegos pregunta si se permite el acceso a la red (hace falta permitirlo para que los demás equipos del colegio entren).
 
 ### Probar la instalación (prueba de humo)

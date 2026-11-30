@@ -5,6 +5,7 @@
 # Términos completos en el archivo LICENSE de la raíz.
 
 """El programa portable (`ClaseAIdia.exe`): el servidor entrega la interfaz, y el punto de entrada prepara todo solo."""
+import datetime
 import sqlite3
 import sys
 
@@ -123,3 +124,112 @@ def test_el_arranque_trabaja_desde_la_carpeta_del_programa_y_ve_el_ffmpeg_que_vi
 
     assert os.getcwd() == str(tmp_path)
     assert os.environ["PATH"].split(os.pathsep)[0] == str(tmp_path / "ffmpeg")
+
+
+# --- Comandos de administración dentro del programa (antes pedían Python) y el modelo de Whisper que viaja con él ---
+
+
+@pytest.fixture
+def carpeta_del_programa(monkeypatch, tmp_path):
+    """El programa trabaja desde su carpeta (chdir): se usa una temporal para no tocar el repositorio."""
+    monkeypatch.setattr(lanzador, "carpeta_de_datos", lambda: tmp_path)
+    monkeypatch.setattr(lanzador, "salida_segura", lambda: None)  # no tocar la salida de pytest
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    return tmp_path
+
+
+def test_el_modelo_de_whisper_que_viaja_con_el_programa_se_usa_y_si_no_se_pide_por_nombre(monkeypatch, tmp_path):
+    monkeypatch.setattr(empaquetado, "carpeta_de_datos", lambda: tmp_path)
+    assert empaquetado.modelo_whisper("small") == "small"  # sin modelos\: faster-whisper lo baja la primera vez
+    carpeta = tmp_path / "modelos" / "whisper-small"
+    carpeta.mkdir(parents=True)
+    assert empaquetado.modelo_whisper("small") == "small"  # una carpeta a medias no cuenta
+    (carpeta / "model.bin").write_bytes(b"x")
+    assert empaquetado.modelo_whisper("small") == str(carpeta)
+    assert empaquetado.modelo_whisper("medium") == "medium"  # otro modelo: no hay copia local
+
+
+def test_la_transcripcion_carga_el_modelo_local(monkeypatch, tmp_path):
+    from servicios import servicio_grabacion as sg
+
+    cargados = []
+
+    class Servicio:
+        engine = type("E", (), {"current_model": None})()
+        load_model = lambda self, m: cargados.append(m)  # noqa: E731
+        set_enhancement_config = lambda self, c: None  # noqa: E731
+        transcribe_file = lambda self, r: iter([])  # noqa: E731
+
+    monkeypatch.setattr(sg, "_servicio", Servicio())
+    monkeypatch.setattr(sg, "modelo_whisper", lambda nombre: f"LOCAL:{nombre}")
+    with pytest.raises(Exception):
+        sg.transcribir("audio.wav")  # no hay audio de verdad: solo importa con qué modelo se cargó
+    assert cargados == [f"LOCAL:{sg.MODELO_WHISPER}"]
+
+
+def test_certificado_crea_el_certificado_en_la_carpeta_del_programa(carpeta_del_programa, capsys):
+    assert lanzador.main(["certificado", "192.168.1.50"]) == 0
+    assert (carpeta_del_programa / "certs" / "cert.pem").is_file() and (carpeta_del_programa / "certs" / "key.pem").is_file()
+    assert "192.168.1.50" in capsys.readouterr().out
+
+
+def test_restaurar_respaldo_sin_respaldos_avisa_y_no_toca_nada(carpeta_del_programa, capsys):
+    assert lanzador.main(["restaurar-respaldo"]) == 1
+    assert "No hay respaldos" in capsys.readouterr().out
+    assert not (carpeta_del_programa / "escuela.db").exists()
+
+
+def test_restaurar_respaldo_deja_la_base_al_dia_con_las_migraciones_del_programa(carpeta_del_programa, monkeypatch, capsys):
+    """De punta a punta: un respaldo real (una base migrada) se restaura sobre una base distinta y queda en la versión actual."""
+    from servicios import servicio_respaldo as sr
+
+    base = carpeta_del_programa / "escuela.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{base.as_posix()}")
+    lanzador.migrar_base()
+    copia = sr.respaldar_si_toca(base, carpeta_del_programa / "respaldos", datetime.datetime.now())  # el respaldo en caliente de verdad
+    assert copia is not None
+    base.unlink()  # se «perdió» la base
+    assert lanzador.main(["restaurar-respaldo", str(copia), "--si"]) == 0
+    salida = capsys.readouterr().out
+    assert "la base se restauró" in salida
+    versiones = sqlite3.connect(carpeta_del_programa / "escuela.db").execute("select version_num from alembic_version").fetchall()
+    assert len(versiones) == 1
+
+
+def test_restablecer_utp_le_pasa_el_rut_al_script(carpeta_del_programa, monkeypatch):
+    import scripts.restablecer_utp as ru
+
+    vistos = []
+    monkeypatch.setattr(ru, "main", lambda: vistos.append(list(sys.argv)) or 0)
+    assert lanzador.main(["restablecer-utp", "12345678-5"]) == 0
+    assert vistos == [["restablecer-utp", "12345678-5"]]
+
+
+def test_la_prueba_de_humo_del_programa_prueba_el_propio_exe(carpeta_del_programa, monkeypatch):
+    import scripts.prueba_de_humo as ph
+
+    vistos = []
+    monkeypatch.setattr(ph, "main", lambda args: vistos.append(args) or 0)
+    monkeypatch.setattr(lanzador, "EMPAQUETADO", True)
+    assert lanzador.main(["prueba-de-humo", "--audio", "clase.wav"]) == 0
+    assert vistos == [["--audio", "clase.wav", "--exe", sys.executable]]
+    vistos.clear()
+    assert lanzador.main(["prueba-de-humo", "--exe", "otro.exe"]) == 0  # lo que se pide a mano no se pisa
+    assert vistos == [["--exe", "otro.exe"]]
+
+
+def test_un_comando_que_no_existe_muestra_la_ayuda(carpeta_del_programa, capsys):
+    assert lanzador.main(["hazlo-solo"]) == 2
+    assert "restaurar-respaldo" in capsys.readouterr().out
+
+
+def test_la_version_es_una_sola_y_tiene_forma_de_version():
+    import re
+
+    from nucleo.version import VERSION
+
+    assert re.fullmatch(r"\d+\.\d+\.\d+", VERSION)
+    spec = (empaquetado.carpeta_de_datos() / "ClaseAIdia.spec").read_text(encoding="utf-8")
+    assert "from nucleo.version import VERSION" in spec and "from nucleo.autoria import AUTOR" in spec  # el .exe lleva autor y versión de ahí
+    assert 'StringStruct("CompanyName", AUTOR)' in spec
