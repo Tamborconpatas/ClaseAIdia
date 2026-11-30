@@ -93,8 +93,7 @@ def npm() -> tuple[list[tuple[str, str, str]], list[tuple[str, str, str]]]:
 FIJO = """# Licencias de terceros
 
 Este programa (ClaseAIdia) se publica con la licencia Apache 2.0 sujeta a la Commons Clause v1.0 (ver `LICENSE` y `NOTICE`). Esa licencia es **solo de nuestro
-código**: cada biblioteca, modelo y programa que usamos conserva la suya, y esta lista las reúne. **No es asesoría legal**; para un uso comercial o una
-distribución, que un abogado la revise.
+código**: cada biblioteca, modelo y programa que usamos conserva la suya, y esta lista las reúne. **No es asesoría legal.**
 
 Las tablas de bibliotecas las genera `python -m scripts.licencias_de_terceros` (Python: lo instalado en el entorno; interfaz: solo lo que llega al navegador).
 Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.

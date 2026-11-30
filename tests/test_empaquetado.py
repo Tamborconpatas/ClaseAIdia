@@ -8,6 +8,7 @@
 import datetime
 import sqlite3
 import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -233,3 +234,12 @@ def test_la_version_es_una_sola_y_tiene_forma_de_version():
     spec = (empaquetado.carpeta_de_datos() / "ClaseAIdia.spec").read_text(encoding="utf-8")
     assert "from nucleo.version import VERSION" in spec and "from nucleo.autoria import AUTOR" in spec  # el .exe lleva autor y versión de ahí
     assert 'StringStruct("CompanyName", AUTOR)' in spec
+
+
+def test_las_licencias_gpl_que_van_en_el_paquete_estan_y_la_oferta_nombra_las_dos_bibliotecas():
+    carpeta = Path(__file__).resolve().parent.parent / "licencias"
+    assert "GNU GENERAL PUBLIC LICENSE" in (carpeta / "GPL-2.0.txt").read_text(encoding="utf-8")
+    assert "GNU GENERAL PUBLIC LICENSE" in (carpeta / "GPL-3.0.txt").read_text(encoding="utf-8")
+    oferta = (carpeta / "CODIGO_FUENTE_GPL.txt").read_text(encoding="utf-8")
+    for pieza in ("libx264", "libx265", "videolan/x264", "videolan/x265", "OFERTA POR ESCRITO"):
+        assert pieza in oferta
