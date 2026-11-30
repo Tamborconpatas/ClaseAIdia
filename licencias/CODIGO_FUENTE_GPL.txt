@@ -46,5 +46,4 @@ OFERTA POR ESCRITO (GPL version 2, seccion 3b)
 QUE NO CUBRE
   ClaseAIdia en si (codigo propio) se rige por la Licencia Apache v2.0 con la Commons Clause (archivos LICENSE y
   NOTICE en la raiz de la carpeta). Las bibliotecas GPL se cargan desde su propia carpeta (_internal\av.libs) y
-  ClaseAIdia no las enlaza ni las incluye en su codigo. Si eso basta para que la GPL no alcance al codigo de
-  ClaseAIdia es una pregunta legal que no esta revisada por un abogado.
+  ClaseAIdia no las enlaza ni las incluye en su codigo.

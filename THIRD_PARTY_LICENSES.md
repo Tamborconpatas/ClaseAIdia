@@ -1,8 +1,7 @@
 # Licencias de terceros
 
 Este programa (ClaseAIdia) se publica con la licencia Apache 2.0 sujeta a la Commons Clause v1.0 (ver `LICENSE` y `NOTICE`). Esa licencia es **solo de nuestro
-código**: cada biblioteca, modelo y programa que usamos conserva la suya, y esta lista las reúne. **No es asesoría legal**; para un uso comercial o una
-distribución, que un abogado la revise.
+código**: cada biblioteca, modelo y programa que usamos conserva la suya, y esta lista las reúne. **No es asesoría legal.**
 
 Las tablas de bibliotecas las genera `python -m scripts.licencias_de_terceros` (Python: lo instalado en el entorno; interfaz: solo lo que llega al navegador).
 Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.
@@ -26,7 +25,7 @@ Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.
 
 ## Cosas que hay que tener presentes al repartir el programa
 
-- **PyAV (`av`) trae dentro `libx264` (core 165) y `libx265` (4.2+1-e444744)**, bibliotecas con licencia GPL v2 o posterior (comprobado el 2026-11-30 en la rueda `av-18.1.0` de PyPI). **El paquete portable las incluye** (`_internal\av.libs`), sin modificar. Para cumplir la GPL, el paquete lleva el texto de la licencia (`licencias/GPL-2.0.txt` y `GPL-3.0.txt`) y la oferta por escrito del código fuente con las direcciones de los proyectos (`licencias/CODIGO_FUENTE_GPL.txt`). Si cada colegio instalara con `pip` no las repartiríamos nosotros. Si el paquete se publica sin esos archivos, la GPL no se cumple: solo los releases hechos desde esta versión los llevan. Si basta con eso para que la GPL no alcance al código propio es una pregunta para el abogado.
+- **PyAV (`av`) trae dentro `libx264` (core 165) y `libx265` (4.2+1-e444744)**, bibliotecas con licencia GPL v2 o posterior (comprobado el 2026-11-30 en la rueda `av-18.1.0` de PyPI). **El paquete portable las incluye** (`_internal\av.libs`), sin modificar. Para cumplir la GPL, el paquete lleva el texto de la licencia (`licencias/GPL-2.0.txt` y `GPL-3.0.txt`) y la oferta por escrito del código fuente con las direcciones de los proyectos (`licencias/CODIGO_FUENTE_GPL.txt`). Si cada colegio instalara con `pip` no las repartiríamos nosotros. Si el paquete se publica sin esos archivos, la GPL no se cumple: solo los releases hechos desde esta versión los llevan.
 - **`mathml2omml` (LGPL-3.0 o posterior)** va dentro de la interfaz, en el trozo que arma el Word. Se puede usar; al repartir hay que incluir su licencia y su aviso y permitir que se reemplace
   (la interfaz se puede reconstruir desde este repositorio).
 - **`soxr` (LGPL-2.1 o posterior)** lo usa `librosa` para cambiar la frecuencia del audio: misma lógica que el punto anterior si se reparte empaquetado.

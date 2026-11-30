@@ -15,7 +15,7 @@ Cada archivo de esta carpeta especifica qué debe tener una fase y cómo quedó.
 ## Lo que bloquea el piloto y no es código
 
 - **Consentimiento informado de apoderados** (datos de menores, aunque la voz se descarte tras procesarse).
-- **Revisión de un abogado** sobre tratar datos de menores, incluido el registro de dispositivos. La Ley 21.719 rige desde el 15 de octubre de 2027 (la Ley 21.855, publicada el 2026-11-23, la postergó desde el 1 de diciembre de 2026).
+- **Ley 21.719** (datos personales): rige desde el 15 de octubre de 2027 (la Ley 21.855, publicada el 2026-11-23, la postergó desde el 1 de diciembre de 2026).
 - **Un equipo real de colegio**: nada se midió todavía en un PC con Windows de 4 núcleos y 12–16 GB. Los requisitos mínimos (`README.md` raíz) salen de mediciones en Linux más una estimación para Windows.
 
 ## Lo construido fuera de las fases
