@@ -26,7 +26,7 @@ def web(tmp_path):
 
 
 def test_el_servidor_entrega_la_interfaz_y_la_api_responde_tambien_detras_de_api(web):
-    cliente = TestClient(crear_app(web=web))
+    cliente = TestClient(crear_app(carpeta_web=web))
     assert cliente.get("/salud").json() == {"status": "ok"}
     assert cliente.get("/api/salud").json() == {"status": "ok"}  # como la llama la interfaz
     inicio = cliente.get("/")
@@ -34,13 +34,13 @@ def test_el_servidor_entrega_la_interfaz_y_la_api_responde_tambien_detras_de_api
 
 
 def test_el_inicio_se_revisa_siempre_y_lo_compilado_se_guarda(web):
-    cliente = TestClient(crear_app(web=web))
+    cliente = TestClient(crear_app(carpeta_web=web))
     assert cliente.get("/").headers["cache-control"] == "no-cache"
     assert "immutable" in cliente.get("/assets/app-abc123.js").headers["cache-control"]
 
 
 def test_solo_se_quita_el_prefijo_api_completo(web):
-    cliente = TestClient(crear_app(web=web))
+    cliente = TestClient(crear_app(carpeta_web=web))
     assert cliente.get("/apix/salud").status_code == 404  # no es /api/...: no llega a la API
     assert cliente.get("/api/no-existe").status_code == 404
 
@@ -64,7 +64,7 @@ def test_los_limites_por_ruta_ven_la_ruta_sin_api(web, monkeypatch):
             return super().__contains__(item)
 
     monkeypatch.setattr(limites, "RUTAS_VIGILADAS", Espia(limites.RUTAS_VIGILADAS))
-    TestClient(crear_app(web=web)).post("/api/auth/login/staff", json={})
+    TestClient(crear_app(carpeta_web=web)).post("/api/auth/login/staff", json={})
     assert ("POST", "/auth/login/staff") in consultadas
 
 
@@ -86,6 +86,7 @@ def test_empaquetado_los_datos_van_junto_al_exe_y_el_trabajador_es_el_mismo_exe(
 
 
 def test_la_interfaz_se_busca_empaquetada_o_compilada_en_frontend(monkeypatch, tmp_path):
+    monkeypatch.delenv("CARPETA_WEB", raising=False)
     monkeypatch.setattr(empaquetado, "carpeta_de_datos", lambda: tmp_path)
     monkeypatch.setattr(empaquetado, "carpeta_de_recursos", lambda: tmp_path / "_internal")
     assert empaquetado.carpeta_web() is None
@@ -95,6 +96,11 @@ def test_la_interfaz_se_busca_empaquetada_o_compilada_en_frontend(monkeypatch, t
     (tmp_path / "_internal" / "web").mkdir(parents=True)
     (tmp_path / "_internal" / "web" / "index.html").write_text("x")
     assert empaquetado.carpeta_web() == tmp_path / "_internal" / "web"  # lo empaquetado manda
+    otra = tmp_path / "otra"
+    otra.mkdir()
+    (otra / "index.html").write_text("x")
+    monkeypatch.setenv("CARPETA_WEB", str(otra))
+    assert empaquetado.carpeta_web() == otra  # lo que pide quien administra el servidor manda sobre todo
 
 
 def test_el_arranque_crea_la_base_con_todas_las_migraciones(monkeypatch, tmp_path):

@@ -10,12 +10,12 @@ Cada archivo de esta carpeta especifica qué debe tener una fase y cómo quedó.
 | [3 — Frontend](fase-3-frontend.md) | React: horario, cursos, material, descargas, panel «Estado» y «Ajustes» (modelo de resumen, revisión y corte de las clases, respaldo y fotos de la pizarra) | Completa y probada en navegador (PC, marco de teléfono y dos teléfonos Android reales) | Probar con lectores de pantalla reales (NVDA, VoiceOver, TalkBack): axe no los reemplaza |
 | [4 — Control de clase en vivo](fase-4-control-clase-en-vivo.md) | Grabar, pausar y cortar la clase; el celular graba o controla | Hecha y probada con voz real, corte automático y dos celulares Android reales | Lavalier real, audio de sala con ruido, Safari/iOS, qué hace el celular al bloquearse la pantalla y clases de 90 minutos |
 | [5 — Cola de procesamiento (EDF)](fase-5-cola-procesamiento.md) | Orden por plazo, prioridad manual, recuperación tras reinicio | Hecha y probada con el servidor, el trabajador, Whisper y Ollama reales; el cluster de Ollama de Docker con la app real, el 2026-10-08 | Repetir la medición de la cola en un PC escolar real (en un equipo lento emulado, una clase de 90 min tarda ~60 min) y el cluster con GPU dentro de contenedores |
-| [6 — Despliegue y acceso remoto](fase-6-despliegue-acceso-remoto.md) | Instalación portable, túnel y réplica en la nube | **En curso**: hechas la seguridad previa al túnel y Docker | Empaquetado portable (PyInstaller), túnel de acceso remoto, réplica Turso/libSQL, CORS de producción y la configuración del PC (sin suspensión) |
+| [6 — Despliegue y acceso remoto](fase-6-despliegue-acceso-remoto.md) | Instalación portable y túnel de acceso remoto | **En curso**: hechas la seguridad previa al túnel, Docker y el servidor único (la interfaz y la API en un puerto; sin CORS de producción) | Empaquetado portable para Windows, túnel permanente con dominio propio y probar todo en un PC con Windows (la réplica Turso se descartó; el túnel temporal ya se probó de verdad) |
 
 ## Lo que bloquea el piloto y no es código
 
 - **Consentimiento informado de apoderados** (datos de menores, aunque la voz se descarte tras procesarse).
-- **Revisión de un abogado** sobre tratar datos de menores, incluido el registro de dispositivos. La Ley 21.719 rige plenamente desde el 1 de diciembre de 2026 (hay un proyecto que la posterga).
+- **Revisión de un abogado** sobre tratar datos de menores, incluido el registro de dispositivos. La Ley 21.719 rige desde el 15 de octubre de 2027 (la Ley 21.855, publicada el 2026-11-23, la postergó desde el 1 de diciembre de 2026).
 - **Un equipo real de colegio**: nada se midió todavía en un PC con Windows de 4 núcleos y 12–16 GB. Los requisitos mínimos (`README.md` raíz) salen de mediciones en Linux más una estimación para Windows.
 
 ## Lo construido fuera de las fases

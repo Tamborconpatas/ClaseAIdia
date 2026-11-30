@@ -4,12 +4,14 @@
  * Licencia Apache v2.0 + Commons Clause v1.0. Uso comercial restringido para terceros.
  */
 import { useState, type FormEvent } from 'react'
-import { ArrowRightLeft, Check, Loader2, Pencil, Trash2, TriangleAlert, UserMinus } from 'lucide-react'
+import { ArrowRightLeft, Check, Copy, Loader2, Pencil, Trash2, TriangleAlert, UserMinus, UserPlus } from 'lucide-react'
 import { ErrorForm } from '@/components/comunes'
 import { FilaConReset } from '@/components/FilaConReset'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { api, type AlumnoDeCurso, type Curso } from '@/lib/api'
+import { api, type AlumnoDeCurso, type Curso, type ResetPin } from '@/lib/api'
+import { limpiarRut } from '@/lib/rut'
+import { errorRut } from '@/lib/validar'
 
 type Accion = 'nombre' | 'mover' | 'quitar' | 'eliminar'
 
@@ -152,5 +154,98 @@ export function FilaAlumno({ alumno, cursoId, otrosCursos, completo, onCambio }:
         )
       }
     />
+  )
+}
+
+
+const horaDe = (iso: string) => new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
+
+/**
+ * El UTP agrega a un alumno que no puede unirse solo con el código del curso (p. ej. un RUT menor al habitual o muy distinto al de su curso).
+ * La cuenta queda sin PIN: se le entrega en persona un código de un solo uso y con él elige su PIN en «Olvidé mi PIN».
+ */
+export function AgregarAlumno({ cursoId, onAgregado }: { cursoId: number; onAgregado: (aviso: string) => void }) {
+  const [abierto, setAbierto] = useState(false)
+  const [rut, setRut] = useState('')
+  const [nombre, setNombre] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [entregado, setEntregado] = useState<{ nombre: string; codigo: ResetPin } | null>(null)
+  const [copiado, setCopiado] = useState(false)
+
+  const enviar = async (e: FormEvent) => {
+    e.preventDefault()
+    const problema = errorRut(rut) ?? (nombre.trim() ? null : 'Escribe el nombre.')
+    if (problema) return setError(problema)
+    setEnviando(true)
+    setError(null)
+    try {
+      const codigo = await api<ResetPin>(`/cursos/${cursoId}/alumnos`, { metodo: 'POST', cuerpo: { rut: limpiarRut(rut), nombre: nombre.trim() } })
+      setEntregado({ nombre: nombre.trim(), codigo })
+      setRut('')
+      setNombre('')
+      setAbierto(false)
+      onAgregado(`${nombre.trim()} quedó en el curso.`)
+    } catch (err) {
+      setError((err as Error).message)
+    }
+    setEnviando(false)
+  }
+  const copiar = async () => {
+    if (!entregado) return
+    try {
+      await navigator.clipboard.writeText(entregado.codigo.codigo)
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 1800)
+    } catch {
+      /* sin permiso de portapapeles: el código está a la vista */
+    }
+  }
+
+  return (
+    <div className="mt-3 space-y-2">
+      <Button variant="outline" className="h-10 desk:h-8" aria-expanded={abierto} onClick={() => { setAbierto(!abierto); setError(null) }}>
+        <UserPlus /> Agregar un alumno
+      </Button>
+      {abierto && (
+        <form onSubmit={enviar} className="space-y-2 rounded-lg bg-background p-3 text-sm ring-1 ring-border">
+          <p className="text-muted-foreground">
+            Para quien no puede unirse solo con el código del curso (por ejemplo, un RUT menor al habitual). Se le da un código de un solo uso y con él elige su PIN.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <div className="flex min-w-40 flex-1 flex-col gap-1">
+              <label htmlFor={`agregar-rut-${cursoId}`}>RUT del alumno</label>
+              <Input id={`agregar-rut-${cursoId}`} value={rut} inputMode="text" autoComplete="off" placeholder="12.345.678-5" onChange={(e) => setRut(e.target.value)} className="h-10 text-base desk:h-8 desk:text-sm" />
+            </div>
+            <div className="flex min-w-40 flex-[2] flex-col gap-1">
+              <label htmlFor={`agregar-nombre-${cursoId}`}>Nombre completo</label>
+              <Input id={`agregar-nombre-${cursoId}`} value={nombre} maxLength={120} autoComplete="off" onChange={(e) => setNombre(e.target.value)} className="h-10 text-base desk:h-8 desk:text-sm" />
+            </div>
+          </div>
+          <Button type="submit" className="h-10 desk:h-8" disabled={enviando}>
+            {enviando && <Loader2 className="animate-spin" />} Agregar al curso
+          </Button>
+          <ErrorForm mensaje={error} />
+        </form>
+      )}
+      {entregado && (
+        <div className="space-y-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 p-3.5 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-200 dark:ring-emerald-800" role="status">
+          <p className="text-sm">
+            Código para {entregado.nombre}: <strong className="font-mono text-xl tracking-[0.2em]">{entregado.codigo.codigo}</strong>
+          </p>
+          <p className="text-xs">
+            Sirve una sola vez y vence a las <strong>{horaDe(entregado.codigo.vence)}</strong>. Entrégaselo en persona: con él elige su PIN en «Olvidé mi PIN».
+          </p>
+          <div className="flex gap-2">
+            <Button variant="outline" className="h-9 desk:h-8" onClick={copiar}>
+              {copiado ? <Check /> : <Copy />} {copiado ? 'Copiado' : 'Copiar código'}
+            </Button>
+            <Button variant="ghost" className="h-9 desk:h-8" onClick={() => setEntregado(null)}>
+              Listo
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

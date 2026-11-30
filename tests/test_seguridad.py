@@ -68,24 +68,24 @@ def test_pin_facil_no_se_puede_elegir(cliente, colegio_id, headers_utp, pin):
     curso = cliente.post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=headers_utp).json()
     r = cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": pin},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": pin},
     )
     assert r.status_code == 422, pin
-    assert cliente.post("/auth/login/alumno", json={"rut": "11222333-9", "pin": pin}).status_code == 401  # no se creó
+    assert cliente.post("/auth/login/alumno", json={"rut": "23112233-8", "pin": pin}).status_code == 401  # no se creó
 
 
 def test_pin_facil_tampoco_vale_al_restablecer_y_no_gasta_el_codigo(cliente, colegio_id, headers_utp):
     curso = cliente.post("/cursos", json={"nombre": "8A", "colegio_id": colegio_id}, headers=headers_utp).json()
     cliente.post(
         "/cursos/unirse",
-        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "11222333-9", "nombre": "A", "pin": "482915"},
+        json={"codigo_invitacion": curso["codigo_invitacion"], "rut": "23112233-8", "nombre": "A", "pin": "482915"},
     )
-    id_alumno = next(u["id"] for u in cliente.get("/usuarios", headers=headers_utp).json() if u["rut"] == "11222333-9")
+    id_alumno = next(u["id"] for u in cliente.get("/usuarios", headers=headers_utp).json() if u["rut"] == "23112233-8")
     codigo = cliente.post(f"/usuarios/{id_alumno}/reset-pin", headers=headers_utp).json()["codigo"]
 
-    r = cliente.post("/auth/restablecer-pin", json={"rut": "11222333-9", "codigo": codigo, "pin": "111111"})
+    r = cliente.post("/auth/restablecer-pin", json={"rut": "23112233-8", "codigo": codigo, "pin": "111111"})
     assert r.status_code == 422
-    r = cliente.post("/auth/restablecer-pin", json={"rut": "11222333-9", "codigo": codigo, "pin": "730164"})
+    r = cliente.post("/auth/restablecer-pin", json={"rut": "23112233-8", "codigo": codigo, "pin": "730164"})
     assert r.status_code == 200  # el código seguía vigente
 
 
@@ -106,7 +106,7 @@ def test_inyeccion_sql_en_todos_los_campos_de_texto(cliente, colegio_id, rut_utp
             lambda p: {"codigo_invitacion": curso["codigo_invitacion"], "rut": p, "nombre": p, "pin": p},
         ),
         # Código con payload, resto válido.
-        ("/cursos/unirse", lambda p: {"codigo_invitacion": p, "rut": "11222333-9", "nombre": "A", "pin": "482915"}),
+        ("/cursos/unirse", lambda p: {"codigo_invitacion": p, "rut": "23112233-8", "nombre": "A", "pin": "482915"}),
     ]
     for payload in PAYLOADS:
         for ruta, armar in rutas:

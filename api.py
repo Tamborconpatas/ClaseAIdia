@@ -18,4 +18,5 @@ cargar_env()
 from interfaz.api.aplicacion import crear_app  # noqa: E402
 from nucleo.empaquetado import carpeta_web  # noqa: E402
 
-app = crear_app(vigilar=True, web=carpeta_web())  # con la interfaz compilada (el .exe, o `npm run build`), el servidor la entrega
+# La interfaz compilada (el .exe, o `npm run build` en frontend/), si está: se sirve desde este mismo servidor, sin Node ni nginx.
+app = crear_app(vigilar=True, carpeta_web=carpeta_web())
