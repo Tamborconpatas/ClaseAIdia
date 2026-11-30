@@ -16,7 +16,6 @@ scripts\\windows\\instalar_servidor.bat. En Linux: ./iniciar.sh.
 """
 import json
 import os
-import secrets
 import signal
 import socket
 import subprocess
@@ -25,6 +24,7 @@ import time
 import webbrowser
 from pathlib import Path
 
+from nucleo.configuracion import asegurar_env
 from nucleo.consola import salida_segura
 
 salida_segura()
@@ -45,21 +45,6 @@ def cuentas_demo() -> dict[str, dict[str, str]]:
         "profesor": {"rut": rut(12345678), "secreto": PASSWORD_STAFF},
         "alumno": {"rut": rut(23000001), "secreto": PIN_ALUMNO},
     }
-
-
-def asegurar_env(env: Path, ejemplo: Path) -> bool:
-    """Deja un `.env` con `JWT_SECRET_KEY` (sin ella las sesiones se cierran en cada reinicio). True si hubo que crearlo o completarlo."""
-    lineas = (env if env.exists() else ejemplo).read_text(encoding="utf-8").splitlines()
-    for i, linea in enumerate(lineas):
-        if linea.split("=", 1)[0].strip() == "JWT_SECRET_KEY":
-            if linea.split("=", 1)[1].strip().strip("\"'"):
-                return False
-            lineas[i] = f"JWT_SECRET_KEY={secrets.token_hex(32)}"
-            break
-    else:
-        lineas.append(f"JWT_SECRET_KEY={secrets.token_hex(32)}")
-    env.write_text("\n".join(lineas) + "\n", encoding="utf-8")
-    return True
 
 
 def puerto_abierto(puerto: int) -> bool:

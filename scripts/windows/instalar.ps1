@@ -8,7 +8,7 @@ $nombre = 'ClaseAIdia-servidor'
 
 function Procesos-Del-Servidor {
     Get-CimInstance Win32_Process |
-        Where-Object { ($_.CommandLine -match 'scripts[\\/]windows[\\/]servidor\.ps1' -or $_.CommandLine -match 'uvicorn api:app') -and $_.ProcessId -ne $PID }
+        Where-Object { ($_.CommandLine -match 'scripts[\\/]windows[\\/]servidor\.ps1' -or $_.CommandLine -match 'uvicorn api:app' -or $_.ExecutablePath -match '[\\/]ClaseAIdia\.exe$') -and $_.ProcessId -ne $PID }
 }
 
 function Detener-Servidor {

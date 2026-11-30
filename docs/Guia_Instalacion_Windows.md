@@ -111,11 +111,10 @@ Inicia el servidor y la interfaz juntos con un doble clic en `iniciar.bat` (o `i
 
 ---
 
-## 7. Ruta hacia el Ejecutable Portable (pendiente — Fase 6)
+## 7. Ejecutable Portable (Fase 6)
 
-De acuerdo a la arquitectura del proyecto (`CLAUDE.md` y `docs/fases/fase-6-despliegue-acceso-remoto.md`), el objetivo final de despliegue para colegios es una **instalación portable sin instalador y sin permisos de administrador**, empaquetada con PyInstaller.
+El despliegue para colegios es una **carpeta portable sin instalador y sin permisos de administrador**, empaquetada con PyInstaller (`ClaseAIdia.spec`, `lanzador.py`). Cómo armarla y usarla: [`README.md`](../README.md#programa-portable-sin-python).
 
-**Estado real: es trabajo pendiente de la Fase 6**, que va después de Frontend (Fase 3) y Control de Clase en Vivo (Fase 4). No hay que construir esto todavía; queda anotado para cuando corresponda:
-
-- **Modo Carpeta Portable (`--onedir`), no `--onefile`**: PyTorch, CUDA y los modelos de IA ocupan más de 2.5 GB en librerías nativas. Un solo ejecutable (`--onefile`) tardaría minutos en cada arranque descomprimiendo esos gigabytes a `%TEMP%`; la carpeta distribuible arranca al instante.
-- El script de build deberá copiar `ffmpeg.exe` junto al ejecutable (para no depender del PATH del sistema en un PC de sala que nunca tuvo FFmpeg instalado) — el código fuente (`infraestructura/herramientas_ffmpeg.py`) hoy solo busca `ffmpeg` en el PATH.
+- **Modo Carpeta Portable (`--onedir`), no `--onefile`**: PyTorch y las librerías nativas ocupan más de 1 GB. Un solo ejecutable tardaría en cada arranque descomprimiéndolos a `%TEMP%`; la carpeta arranca al instante. Con PyTorch para CPU la carpeta pesa unos 1,0 GB.
+- `python -m scripts.construir_exe --ffmpeg <ruta>` copia `ffmpeg.exe` junto al programa (el lanzador lo pone en el PATH del proceso), para no depender de que el equipo lo tenga. Usa una compilación **LGPL** de ffmpeg: una GPL traería obligaciones de redistribución.
+- El `.exe` se construyó y probó el 2026-11-30 en Windows 11 (ver `QA.md`); **falta probarlo en un equipo limpio de verdad** (sin Python, con el cortafuegos y el antivirus del colegio).

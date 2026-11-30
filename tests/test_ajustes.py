@@ -10,6 +10,7 @@ import datetime
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,8 @@ from servicios import servicio_grabacion as sg
 from servicios import servicio_modelos as sm
 from servicios import servicio_pizarra as sp
 from test_clases import esc  # noqa: F401
+
+HILO_REAL = threading.Thread  # el que `ollama` (autouse) reemplaza en todo el proceso
 
 
 class _Todos(set):
@@ -227,8 +230,10 @@ def test_solo_el_utp_ve_y_baja_el_modelo_de_resumenes(cliente, esc, ollama):
     assert ollama["pedidos"] == []
 
 
-def test_el_servidor_web_no_carga_pytorch_para_ofrecer_la_descarga():
+def test_el_servidor_web_no_carga_pytorch_para_ofrecer_la_descarga(monkeypatch):
     """`infraestructura.hardware` importa torch: si las rutas de ajustes lo arrastraran, el servidor web cargaría cientos de MB de más."""
+    # En Windows `subprocess.run(capture_output=True)` lee la salida con hilos: con el `Thread` de mentira de `ollama` falla.
+    monkeypatch.setattr(threading, "Thread", HILO_REAL)
     codigo = "import sys, interfaz.api.rutas_ajustes, servicios.servicio_estado; assert 'torch' not in sys.modules, 'se cargó torch'"
     r = subprocess.run([sys.executable, "-c", codigo], cwd=Path(__file__).resolve().parent.parent, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-400:]

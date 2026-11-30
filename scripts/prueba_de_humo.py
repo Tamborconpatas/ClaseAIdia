@@ -9,6 +9,7 @@
     python -m scripts.prueba_de_humo                    # con un tono de audio: comprueba que todo el motor corre
     python -m scripts.prueba_de_humo --audio clase.wav  # con una voz: además comprueba que Ollama escribe el material
     python -m scripts.prueba_de_humo --conservar        # no borra la carpeta temporal (para revisar los registros)
+    python -m scripts.prueba_de_humo --exe dist\\ClaseAIdia\\ClaseAIdia.exe   # el programa portable en vez del código fuente
 
 Existe porque las pruebas automáticas pasaban mientras, en el servidor real, ninguna clase se procesaba: nadie corría el
 servidor y el trabajador de verdad con la salida a un archivo, como lo hace el supervisor de Windows. Aquí sí. No toca la
@@ -100,23 +101,29 @@ def rut(cuerpo: int) -> str:
 class Servidor:
     """El servidor de la prueba, con la salida a un archivo como la deja el supervisor."""
 
-    def __init__(self, carpeta: Path):
-        self.carpeta, self.puerto = carpeta, puerto_libre()
+    def __init__(self, carpeta: Path, exe: Path | None = None):
+        """`exe`: el programa portable (ClaseAIdia.exe) en lugar del código fuente. Él mismo crea la base y levanta el trabajador."""
+        self.carpeta, self.puerto, self.exe = carpeta, puerto_libre(), exe
         self.base = f"http://127.0.0.1:{self.puerto}"
         self.registro = carpeta / "servidor.log"
         self.proceso: subprocess.Popen | None = None
 
     def migrar(self, env: dict[str, str]) -> None:
+        if self.exe:  # el programa portable pone la base al día al arrancar: eso también es parte de lo que se prueba
+            return
         r = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=RAIZ, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
         if r.returncode != 0:
             raise RuntimeError(f"Las migraciones fallaron:\n{(r.stdout + r.stderr)[-1500:]}")
 
     def arrancar(self, env: dict[str, str], espera: float = 90) -> None:
+        if self.exe:
+            comando, carpeta = [str(self.exe)], self.exe.parent
+            env = {**env, "PUERTO_SERVIDOR": str(self.puerto)}
+        else:
+            comando = [sys.executable, "-m", "uvicorn", "api:app", "--host", "127.0.0.1", "--port", str(self.puerto), "--no-access-log"]
+            carpeta = RAIZ
         with open(self.registro, "wb") as salida:
-            self.proceso = subprocess.Popen(
-                [sys.executable, "-m", "uvicorn", "api:app", "--host", "127.0.0.1", "--port", str(self.puerto), "--no-access-log"],
-                cwd=RAIZ, env=env, stdout=salida, stderr=subprocess.STDOUT,
-            )
+            self.proceso = subprocess.Popen(comando, cwd=carpeta, env=env, stdout=salida, stderr=subprocess.STDOUT)
         limite = time.monotonic() + espera
         while time.monotonic() < limite:
             if self.proceso.poll() is not None:
@@ -209,10 +216,10 @@ def esperar_resultado(s: Servidor, token: str, gid: int, espera: float) -> dict:
     raise RuntimeError(f"La clase no terminó de procesarse en {espera:.0f} s (quedó en «{ultimo.get('estado')}»).")
 
 
-def correr(audio: Path | None, espera: float, conservar: bool) -> int:
+def correr(audio: Path | None, espera: float, conservar: bool, exe: Path | None = None) -> int:
     inicio = time.monotonic()
     carpeta = Path(tempfile.mkdtemp(prefix="prueba_de_humo_"))
-    s = Servidor(carpeta)
+    s = Servidor(carpeta, exe)
     ok = False
     try:
         if audio is None:
@@ -265,7 +272,13 @@ def main(argv: list[str]) -> int:
             return 1
     if "--espera" in argv:
         espera = float(argv[argv.index("--espera") + 1])
-    return correr(audio, espera, conservar)
+    exe = None
+    if "--exe" in argv:
+        exe = Path(argv[argv.index("--exe") + 1]).resolve()
+        if not exe.is_file():
+            print(f"No existe el programa {exe}.")
+            return 1
+    return correr(audio, espera, conservar, exe)
 
 
 if __name__ == "__main__":
