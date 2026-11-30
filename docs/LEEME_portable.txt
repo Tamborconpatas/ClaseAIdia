@@ -25,13 +25,14 @@ Como usarlo
 
 4. Cosas que Windows puede preguntar la primera vez:
    - SmartScreen: el programa no esta firmado. "Mas informacion" -> "Ejecutar de todos modos".
-   - Firewall: cuando aparezca el aviso de Windows ("Firewall de Windows Defender ha bloqueado algunas caracteristicas de esta
-     aplicacion"), marca "Redes privadas" Y "Redes publicas" y pulsa "Permitir acceso". Si en cambio se pulsa Cancelar o el aviso
-     no se contesta, Windows deja una regla que BLOQUEA al programa en esa carpeta: desde el mismo equipo todo parece funcionar,
-     pero los demas equipos del colegio no podran entrar. Si no se puede aceptar (cuenta sin administrador), alguien con permisos debe
-     abrir PowerShell como administrador y correr, con la ruta de esta carpeta:
-         Get-NetFirewallRule -DisplayName claseaidia.exe | Remove-NetFirewallRule
-         New-NetFirewallRule -DisplayName ClaseAIdia -Direction Inbound -Program "C:\ClaseAIdia\ClaseAIdia.exe" -Action Allow
+   - Firewall: scripts\windows\instalar_servidor.bat crea solo la regla que deja entrar a los otros equipos del colegio (antes de
+     arrancar el servidor). Es lo unico que pide permiso de administrador: Windows muestra el aviso de siempre y alguien con
+     administrador debe aceptarlo. Si no se acepta, el servidor queda funcionando igual, pero los demas equipos no podran entrar:
+     en ese caso alguien con administrador abre PowerShell como administrador y corre, desde la carpeta del programa:
+         powershell -ExecutionPolicy Bypass -File scripts\windows\cortafuegos.ps1 -Programa "C:\ClaseAIdia\ClaseAIdia.exe"
+     Si en cambio se abre ClaseAIdia.exe con doble clic sin haber instalado el servidor, Windows pregunta: marca "Redes privadas" Y
+     "Redes publicas" y pulsa "Permitir acceso". Si se pulsa Cancelar o no se contesta, Windows deja una regla que BLOQUEA al programa
+     en esa carpeta (desde el mismo equipo todo parece funcionar); el comando de arriba la reemplaza por una que permite.
      La regla es por carpeta: si se mueve el programa a otra ruta, Windows vuelve a preguntar.
 
 Para quien administra el servidor (doble clic, sin escribir comandos)
