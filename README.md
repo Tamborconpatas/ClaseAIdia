@@ -212,6 +212,25 @@ El servidor del colegio funciona sin que nadie lo atienda. En la carpeta `script
 
 Para que el equipo **vuelva solo tras un corte de luz** hacen falta dos ajustes que ningún script puede hacer por ti: (1) en la BIOS/UEFI, «Restore on AC Power Loss / Power On after power failure» = *Power On*; (2) que Windows inicie sesión solo en la cuenta del servidor (`netplwiz`, desmarcar «los usuarios deben escribir su nombre y contraseña»; en un equipo compartido, usa una cuenta dedicada solo para el servidor). Además, si Ollama se cae, el servidor lo vuelve a abrir solo al necesitarlo, y cada día se guarda un respaldo de la base en `respaldos\` (conviene apuntar `CARPETA_RESPALDOS` a otro disco).
 
+### Programa portable (sin Python)
+
+Para un colegio que no tiene Python ni quiere instalar nada, el programa se arma como una carpeta (`dist\ClaseAIdia\`, unos 1,0 GB: incluye PyTorch para CPU y `ffmpeg.exe`) que se copia al equipo. No hay instalador ni hace falta administrador. **Se arma en una máquina de desarrollo** (no en el colegio):
+
+```powershell
+pip install -r requirements-build.txt
+python -m scripts.construir_exe --ffmpeg C:\ruta\ffmpeg.exe   # compila la interfaz (necesita Node) si falta y empaqueta con PyInstaller
+python -m scripts.construir_exe --ffmpeg C:\ruta\ffmpeg.exe --zip 0.1.0   # además deja dist\ClaseAIdia-0.1.0-windows-x64.zip
+```
+
+**Instalar sin armar nada:** la carpeta ya armada se publica como *release* de GitHub (pestaña «Releases» del repositorio, archivo `ClaseAIdia-<versión>-windows-x64.zip`, unos 400 MB). Se descarga, se descomprime y se sigue el `LEEME.txt` que trae dentro. Mientras el repositorio sea privado, solo lo ven quienes tengan acceso a él.
+
+- `ClaseAIdia.exe` es el servidor **con la interfaz incluida** (la entrega él mismo, sin nginx ni Vite). Al abrirlo por primera vez crea solo la clave de sesión (`.env`) y la base (`escuela.db`) **junto al programa** y las deja al día en cada arranque, así que actualizar es reemplazar la carpeta menos esos archivos (y `logs\`, `respaldos\`, `certs\`). Escucha en el puerto 8000 (8443 si hay `certs\`, igual que con el código fuente). El primer arranque de un colegio muestra «Configura tu colegio».
+- Para que quede 24/7, dentro de la carpeta está `scripts\windows\instalar_servidor.bat` (igual que antes: el supervisor usa `ClaseAIdia.exe` si está junto a `scripts\`).
+- El mismo programa lanza al trabajador que procesa cada clase (`ClaseAIdia.exe trabajador clase <id>`), así que no depende de ningún Python del equipo.
+- Probar lo armado: `python -m scripts.prueba_de_humo --exe dist\ClaseAIdia\ClaseAIdia.exe`.
+- **Hace falta internet la primera vez que se transcribe**: Whisper baja su modelo (~460 MB) a la caché del usuario. Ollama y su modelo de resúmenes se instalan aparte (el modelo, desde «Ajustes»).
+- El `.exe` no está firmado: Windows SmartScreen puede mostrar una advertencia la primera vez, y el cortafuegos pregunta si se permite el acceso a la red (hace falta permitirlo para que los demás equipos del colegio entren).
+
 ### Probar la instalación (prueba de humo)
 
 `scripts\windows\probar_instalacion.bat` (doble clic, o `python -m scripts.prueba_de_humo`) levanta el servidor de verdad en una carpeta temporal —con su propia base creada desde cero con las migraciones, y la salida a un archivo como la deja el supervisor— y procesa una clase de punta a punta. Con el audio de prueba (un tono) comprueba que todo el motor corre hasta la transcripción; con una voz (`--audio clase.wav`) comprueba también que Ollama escribe el material. Avisa si quedó audio guardado y si el equipo tiene algo urgente (disco, memoria, Ollama). Dura de 15 a 60 segundos, no toca la base ni las carpetas del colegio y se puede correr con el servidor encendido. Conviene correrla después de instalar y después de actualizar: las pruebas automáticas no la reemplazan (todas pasaban mientras, en el servidor real, ninguna clase se procesaba).
@@ -240,7 +259,7 @@ Quien administra el servidor puede subir `PROCESAMIENTOS_SIMULTANEOS` (por defec
 
 ## Despliegue con Docker (opción alternativa)
 
-Instalación con un solo comando de la aplicación completa, incluyendo un **cluster local de Ollama** (varias instancias en la misma máquina, balanceadas con nginx) para acelerar la generación de material de estudio cuando hay varias clases en cola. **Requiere Docker instalado** (en Windows implica admin + WSL2/Hyper-V) — es una alternativa para colegios con soporte técnico, no reemplaza el objetivo de instalación portátil sin admin (pendiente vía PyInstaller).
+Instalación con un solo comando de la aplicación completa, incluyendo un **cluster local de Ollama** (varias instancias en la misma máquina, balanceadas con nginx) para acelerar la generación de material de estudio cuando hay varias clases en cola. **Requiere Docker instalado** (en Windows implica admin + WSL2/Hyper-V) — es una alternativa para colegios con soporte técnico, no reemplaza el objetivo de instalación portátil sin admin (eso es el programa portable, ver «Programa portable (sin Python)»).
 
 Todos los archivos de Docker viven en `docker/` (comandos siempre desde la raíz del repo). Antes del primer arranque hace falta el `.env` (con `JWT_SECRET_KEY`, ver «Backend») y la carpeta de datos, que se crea a mano para que no la cree Docker como `root`:
 ```bash
