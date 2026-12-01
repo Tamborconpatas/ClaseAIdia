@@ -9,17 +9,18 @@ QUE PARTES SON
                         Codigo fuente: https://code.videolan.org/videolan/x264
                         Sitio: https://www.videolan.org/developers/x264.html
 
-  - libx265-*.dll       x265 (codificador de video H.265/HEVC), version 4.2+1-e444744.
+  - libx265-*.dll       x265 (codificador de video H.265/HEVC), version 4.3 (el paquete de PyPI la rotula 4.3+1-e9b8812).
                         Licencia GNU GPL version 2 o posterior. Texto: GPL-2.0.txt (y GPL-3.0.txt).
                         Codigo fuente: https://github.com/videolan/x265
-                        (la version exacta es el commit e444744c0397:
-                        https://github.com/videolan/x265/commit/e444744c03978c1fb4e037168967020cf2648427)
+                        (la version exacta es la 4.3, el archivo que usa pyav-ffmpeg:
+                        https://github.com/Multicorewareinc/x265/releases/download/4.3/x265_4.3.tar.gz
+                        con sha256 83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121)
 
   ClaseAIdia no usa estas bibliotecas para su funcion (solo lee audio y lo transcribe); llegan porque vienen dentro
-  de PyAV ("av", version 18.1.0), la biblioteca de Python que usa faster-whisper para abrir archivos de audio.
+  de PyAV ("av", version 18.1.1), la biblioteca de Python que usa faster-whisper para abrir archivos de audio.
   PyAV (licencia BSD) las toma, ya compiladas, del proyecto PyAV-Org/pyav-ffmpeg, que arma FFmpeg 8.1 y sus
   bibliotecas para sus paquetes de PyPI. Nosotros no las modificamos ni las recompilamos: son las mismas que
-  publica PyPI en https://pypi.org/project/av/18.1.0/ (archivo av-18.1.0-cp311-abi3-win_amd64.whl).
+  publica PyPI en https://pypi.org/project/av/18.1.1/ (archivo av-18.1.1-cp311-abi3-win_amd64.whl).
 
   La misma carpeta trae otras bibliotecas del mismo paquete con licencias LGPL (por ejemplo libmp3lame) o
   permisivas; las LGPL tambien estan cubiertas por la oferta de mas abajo.
@@ -29,8 +30,8 @@ COMO OBTENER EL CODIGO FUENTE
   2. Codigo de PyAV y la receta con que se armaron las bibliotecas:
        https://github.com/PyAV-Org/PyAV
        https://github.com/PyAV-Org/pyav-ffmpeg
-     (la receta que usa PyAV 18.1.0 es la de la version 8.1.2-1 de pyav-ffmpeg, segun el archivo
-      scripts/ffmpeg-latest.json de PyAV en su etiqueta v18.1.0).
+     (la receta que usa PyAV 18.1.1 es la de la version 8.1.3-1 de pyav-ffmpeg, segun el archivo
+      scripts/ffmpeg-latest.json de PyAV en su etiqueta v18.1.1).
 
 OFERTA POR ESCRITO (GPL version 2, seccion 3b)
   Quien haya recibido ClaseAIdia (el archivo ClaseAIdia-<version>-windows-x64.zip) puede pedir, durante al menos
