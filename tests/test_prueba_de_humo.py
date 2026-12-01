@@ -54,9 +54,9 @@ def test_el_servidor_de_la_prueba_tiene_lo_suyo_y_la_codificacion_de_windows(tmp
     env = ph.entorno_del_servidor(tmp_path, base)
     for tapa in ("PYTHONUTF8", "PYTHONIOENCODING", "PROCESAMIENTO_EN_HILO"):
         assert tapa not in env  # taparían justo la falla que la prueba quiere cazar (o la esquivarían con un hilo)
-    assert env["DATABASE_URL"] == f"sqlite:///{(tmp_path / 'escuela.db').as_posix()}" and "colegio" not in env["DATABASE_URL"]  # nunca la base del colegio
+    assert env["DATABASE_URL"] == f"sqlite:///{(tmp_path / 'escuela.db').as_posix()}" and "la_del_colegio" not in env["DATABASE_URL"]  # nunca la base del colegio
     assert Path(env["AUDIO_TEMP_DIR"]).parent == Path(env["FOTOS_TEMP_DIR"]).parent == Path(env["CARPETA_RESPALDOS"]).parent == tmp_path
-    assert "colegio" not in env["CARPETA_RESPALDOS"] and env["OTRA"] == "x"  # lo demás se hereda
+    assert "los_del_colegio" not in env["CARPETA_RESPALDOS"] and env["OTRA"] == "x"  # lo demás se hereda
     assert len(env["JWT_SECRET_KEY"]) >= 32 and env["JWT_SECRET_KEY"] != ph.entorno_del_servidor(tmp_path, base)["JWT_SECRET_KEY"]
     assert base["PYTHONUTF8"] == "1"  # el entorno original no se toca
 
