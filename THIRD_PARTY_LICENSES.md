@@ -50,7 +50,7 @@ Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.
 | librosa | 1.0.0 | ISC |
 | noisereduce | 3.0.3 | MIT |
 | numpy | 2.5.3 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
-| pillow | 12.3.0 | MIT-CMU |
+| pillow | 13.0.0 | MIT-CMU |
 | PyJWT | 2.15.1 | MIT |
 | pytest | 9.1.1 | MIT |
 | requests | 2.34.2 | Apache-2.0 |
@@ -81,7 +81,7 @@ De todo lo instalado en el entorno (incluidas las dependencias de estas), lo que
 | class-variance-authority | 0.7.1 | Apache-2.0 |
 | cn | 0.4.0 | MIT |
 | docx | 9.8.1 | MIT |
-| dompurify | 3.4.16 | (MPL-2.0 OR Apache-2.0) |
+| dompurify | 3.5.0 | (MPL-2.0 OR Apache-2.0) |
 | jspdf | 4.2.1 | MIT |
 | jszip | 3.10.2 | (MIT OR GPL-3.0-or-later) |
 | katex | 0.19.0 | MIT |
@@ -101,7 +101,7 @@ De todo lo que llega al navegador (con subdependencias), lo que **no** es permis
 | Paquete | Versión | Licencia |
 |---|---|---|
 | @fontsource-variable/geist | 5.3.0 | OFL-1.1 |
-| dompurify | 3.4.16 | (MPL-2.0 OR Apache-2.0) |
+| dompurify | 3.5.0 | (MPL-2.0 OR Apache-2.0) |
 | elkjs | 0.9.3 | EPL-2.0 |
 | lightningcss | 1.33.0 | MPL-2.0 |
 | lightningcss-linux-x64-gnu | 1.33.0 | MPL-2.0 |
