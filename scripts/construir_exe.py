@@ -93,7 +93,7 @@ def copiar_modelo_whisper(nombre: str, omitir: bool) -> None:
 def copiar_documentos() -> None:
     """Lo que acompaña al programa: instrucciones para el colegio y las licencias (ffmpeg es LGPL: su texto tiene que ir en la copia)."""
     shutil.copy2(RAIZ / "docs" / "LEEME_portable.txt", SALIDA / "LEEME.txt")
-    for archivo in ("LICENSE", "NOTICE"):
+    for archivo in ("LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md"):
         shutil.copy2(RAIZ / archivo, SALIDA / archivo)
     shutil.copytree(RAIZ / "licencias", SALIDA / "licencias", dirs_exist_ok=True)
 

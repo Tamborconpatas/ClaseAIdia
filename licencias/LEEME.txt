@@ -17,5 +17,22 @@ Runtime de Visual C++ (msvcp140.dll, vcruntime140.dll y demas, en _internal)
   Microsoft Visual C++ Redistributable 2015-2022: Microsoft permite repartir estas DLL junto a la aplicacion. Van dentro
   porque un Windows recien instalado no las trae y sin ellas el programa no arranca.
 
+soxr (_internal\soxr) - LGPL v2.1 o posterior
+  Cambia la frecuencia del audio (la usa librosa). Va como archivos aparte dentro de _internal, sin modificar, asi que se
+  puede reemplazar por otra version. Textos: soxr-LGPL-2.1.txt, soxr-LICENSE-libsoxr.txt y soxr-LICENSE-PFFFT.txt.
+  Codigo fuente: https://github.com/dofuuz/python-soxr y https://sourceforge.net/projects/soxr/
+
+mathml2omml (en la interfaz, _internal\web\assets) - LGPL v3 o posterior
+  Convierte las formulas al formato de ecuaciones de Word. Va dentro del trozo de la interfaz que arma el Word, sin
+  modificar; la interfaz se puede reconstruir con otra version desde el repositorio de ClaseAIdia
+  (https://github.com/Tamborconpatas/ClaseAIdia, carpeta frontend). Texto: mathml2omml-LGPL-3.0.txt.
+  Codigo fuente: https://github.com/fiduswriter/mathml2omml
+
+elkjs (en la interfaz, _internal\web\assets) - Eclipse Public License 2.0
+  Calcula la posicion de los diagramas (la trae Mermaid). Sin modificar. Texto: elkjs-EPL-2.0.txt.
+  Codigo fuente: https://github.com/kieler/elkjs
+
+La lista completa de bibliotecas de terceros y sus licencias esta en THIRD_PARTY_LICENSES.md (en la carpeta del programa).
+
 El resto de las librerias de Python que trae la carpeta (_internal) conserva cada una su propia licencia dentro de su
 carpeta. ClaseAIdia se rige por la Licencia Apache v2.0 con la Commons Clause v1.0 (archivos LICENSE y NOTICE).
