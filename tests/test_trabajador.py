@@ -404,6 +404,9 @@ def test_el_audio_de_una_sesion_que_nadie_procesa_ni_graba_se_borra_al_arrancar(
 def test_se_sabe_si_un_proceso_esta_vivo():
     assert sg._proceso_vivo(os.getpid()) is True
     assert sg._proceso_vivo(2_000_000_000) is False
+    terminado = subprocess.Popen([sys.executable, "-c", "pass"])
+    terminado.wait()  # en Windows su manija sigue abierta: el proceso existe, pero ya no está vivo
+    assert sg._proceso_vivo(terminado.pid) is False
 
 
 def _modelo_que_ve_el_trabajador(s, monkeypatch, tmp_path, elegido):

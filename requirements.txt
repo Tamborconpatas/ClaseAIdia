@@ -36,8 +36,9 @@ torchaudio==2.11.0
 faster-whisper==1.2.1
 # av 19 quitó un parámetro que faster-whisper 1.2.1 todavía usa: con av 19
 # la transcripción falla (TypeError: open() got an unexpected keyword argument
-# 'metadata_errors'). Se fija la última versión que funciona.
-av==18.1.0
+# 'metadata_errors'). Se fija la última versión que funciona (18.1.0 está
+# retirada en PyPI por una corrupción de memoria al decodificar).
+av==18.1.1
 ctranslate2==4.8.2
 
 # 3b. Backend alternativo: Transformers (SOLO se usa si se detecta una GPU
