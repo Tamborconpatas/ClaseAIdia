@@ -254,6 +254,8 @@ def descargar_pdf(navegador) -> None:
     paso(pg, "Abre una clase con material")
     ir(pg, "Clases").click()
     pg.get_by_text("Matemática").filter(visible=True).first.click()
+    if not pg.get_by_role("button", name="Guardar como PDF").filter(visible=True).count():  # con varias materias: primero la materia, luego la clase
+        pg.locator("main button").filter(has_text=re.compile(r"\d\d:\d\d–\d\d:\d\d")).first.click()
     pg.get_by_role("button", name="Guardar como PDF").filter(visible=True).first.wait_for(timeout=10000)
     pg.evaluate("() => { window.print = () => { window.__imprimio = true } }")  # si abriera la impresión, lo sabríamos (con la función envuelta: Playwright ejecuta una expresión que devuelve una función)
     boton = pg.get_by_role("button", name="Guardar como PDF").filter(visible=True).first
