@@ -25,7 +25,7 @@ Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.
 
 ## Cosas que hay que tener presentes al repartir el programa
 
-- **PyAV (`av`) trae dentro `libx264` (core 165) y `libx265` (4.2+1-e444744)**, bibliotecas con licencia GPL v2 o posterior (comprobado el 2026-11-30 en la rueda `av-18.1.0` de PyPI). **El paquete portable las incluye** (`_internal\av.libs`), sin modificar. Para cumplir la GPL, el paquete lleva el texto de la licencia (`licencias/GPL-2.0.txt` y `GPL-3.0.txt`) y la oferta por escrito del código fuente con las direcciones de los proyectos (`licencias/CODIGO_FUENTE_GPL.txt`). Si cada colegio instalara con `pip` no las repartiríamos nosotros. Si el paquete se publica sin esos archivos, la GPL no se cumple: solo los releases hechos desde esta versión los llevan.
+- **PyAV (`av`) trae dentro `libx264` (core 165) y `libx265` (4.3)**, bibliotecas con licencia GPL v2 o posterior (comprobado en la rueda `av-18.1.1` de PyPI el 2026-12-01, al subir desde la 18.1.0, que PyPI retiró; en la 18.1.0 eran las mismas bibliotecas con `libx265` 4.2). **El paquete portable las incluye** (`_internal\av.libs`), sin modificar. Para cumplir la GPL, el paquete lleva el texto de la licencia (`licencias/GPL-2.0.txt` y `GPL-3.0.txt`) y la oferta por escrito del código fuente con las direcciones de los proyectos (`licencias/CODIGO_FUENTE_GPL.txt`). Si cada colegio instalara con `pip` no las repartiríamos nosotros. Si el paquete se publica sin esos archivos, la GPL no se cumple: solo los releases hechos desde esta versión los llevan.
 - **`mathml2omml` (LGPL-3.0 o posterior)** va dentro de la interfaz, en el trozo que arma el Word. Se puede usar; al repartir hay que incluir su licencia y su aviso y permitir que se reemplace
   (la interfaz se puede reconstruir desde este repositorio).
 - **`soxr` (LGPL-2.1 o posterior)** lo usa `librosa` para cambiar la frecuencia del audio: misma lógica que el punto anterior si se reparte empaquetado.
@@ -40,7 +40,7 @@ Las secciones de modelos y programas son a mano y se verificaron el 2026-11-28.
 |---|---|---|
 | alembic | 1.20.0 | MIT |
 | argon2-cffi | 25.1.0 | MIT |
-| av | 18.1.0 | BSD-3-Clause |
+| av | 18.1.1 | BSD-3-Clause |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
 | ctranslate2 | 4.8.2 | MIT |
 | deepfilternet | — | no instalada en este entorno (opcional) |
