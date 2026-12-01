@@ -245,6 +245,17 @@ def test_las_licencias_gpl_que_van_en_el_paquete_estan_y_la_oferta_nombra_las_do
         assert pieza in oferta
 
 
+def test_las_licencias_lgpl_y_epl_que_van_en_el_paquete_estan_y_el_programa_arma_el_resumen_de_terceros():
+    raiz = Path(__file__).resolve().parent.parent
+    carpeta = raiz / "licencias"
+    textos = {"soxr-LGPL-2.1.txt": "GNU LESSER GENERAL PUBLIC LICENSE", "mathml2omml-LGPL-3.0.txt": "GNU LESSER GENERAL PUBLIC LICENSE", "elkjs-EPL-2.0.txt": "Eclipse Public License"}
+    leeme = (carpeta / "LEEME.txt").read_text(encoding="utf-8")
+    for archivo, frase in textos.items():
+        assert frase in (carpeta / archivo).read_text(encoding="utf-8")
+        assert archivo in leeme  # el LEEME dice dónde está cada texto
+    assert "THIRD_PARTY_LICENSES.md" in (raiz / "scripts" / "construir_exe.py").read_text(encoding="utf-8") and (raiz / "THIRD_PARTY_LICENSES.md").exists()
+
+
 def test_el_instalador_del_servidor_crea_la_regla_del_cortafuegos_y_el_script_va_en_el_paquete():
     carpeta = Path(__file__).resolve().parent.parent / "scripts" / "windows"
     instalar = (carpeta / "instalar.ps1").read_text(encoding="utf-8")
