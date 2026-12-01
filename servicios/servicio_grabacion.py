@@ -544,8 +544,19 @@ def _anotar_proceso(grabacion_id: int, pid: int) -> None:
 def _proceso_vivo(pid: int) -> bool:
     try:
         if sys.platform == "win32":
-            salida = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=10).stdout
-            return str(pid) in salida
+            # Sin tasklist: no abre consola desde el .exe ni depende del idioma ni de la página de códigos de Windows.
+            import ctypes
+
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.OpenProcess.restype = ctypes.c_void_p
+            manija = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not manija:
+                return ctypes.get_last_error() == 5  # acceso denegado: existe, pero es de otro usuario
+            try:
+                codigo = ctypes.c_ulong()
+                return bool(kernel32.GetExitCodeProcess(ctypes.c_void_p(manija), ctypes.byref(codigo))) and codigo.value == 259  # STILL_ACTIVE
+            finally:
+                kernel32.CloseHandle(ctypes.c_void_p(manija))
         os.kill(pid, 0)
         return True
     except (OSError, subprocess.SubprocessError):
